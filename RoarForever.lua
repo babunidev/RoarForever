@@ -477,6 +477,15 @@ local voiceSounds = {
 voiceSounds.retreat = voiceSounds.flee
 voiceSounds.congratulate = voiceSounds.congrats
 
+-- Giggle, chuckle, cackle, guffaw, rofl, and gloat have no recordings of
+-- their own for these races. On retail every race plays its laugh for all
+-- six (EmotesTextSound). Forever 1.60.1.71139 gives them that laugh kit only
+-- for Skyborne, so the other races were silent. They reuse the laugh files.
+local LAUGH_FAMILY = { "giggle", "chuckle", "cackle", "guffaw", "rofl", "gloat" }
+for _, emoteName in ipairs(LAUGH_FAMILY) do
+    voiceSounds[emoteName] = voiceSounds.laugh
+end
+
 -- Every race uses the same four whistle effects.
 local whistleSounds = { 2445845, 2445847, 2445848, 2445849 }
 voiceSounds.whistle = {}
@@ -827,6 +836,12 @@ local formRoarVerb = {
 local animalActions = {
     cheer = "cheers",
     laugh = "laughs",
+    giggle = "giggles",
+    chuckle = "chuckles",
+    cackle = "cackles",
+    guffaw = "guffaws",
+    rofl = "rolls on the floor laughing",
+    gloat = "gloats",
     joke = "tells a joke",
     moo = "moos",
     flee = "flees",
@@ -966,9 +981,10 @@ local function DetectEmote(text, event, sender)
         end
         return nil
     end
+    -- A template whose emote is false is a silent line: it stops the search.
     for _, entry in ipairs(patterns) do
         if text:match(entry[2]) then
-            return entry[1]
+            return entry[1] or nil
         end
     end
 end
@@ -1180,6 +1196,14 @@ local function GetSenderVoiceKey(sender, guid)
     return nil
 end
 
+-- The client voices most emotes for you and your group, so those are only
+-- restored for other nearby players. Roar and the laugh family have no
+-- client sound for the classic races at all, so they play for everyone.
+local restoreForEveryone = { roar = true }
+for _, emoteName in ipairs(LAUGH_FAMILY) do
+    restoreForEveryone[emoteName] = true
+end
+
 -- Chat receipt is the sole automatic playback trigger. Old peer COMM packets
 -- are deliberately neither registered nor consumed, regardless of arrival order.
 local function ShouldRestoreFromText(emoteName, sender, guid)
@@ -1192,7 +1216,7 @@ local function ShouldRestoreFromText(emoteName, sender, guid)
         if isSelf then
             return false
         end
-    elseif emoteName ~= "roar" and isSelfOrGroup then
+    elseif not restoreForEveryone[emoteName] and isSelfOrGroup then
         return false
     end
 
@@ -1362,6 +1386,13 @@ SlashCmdList.ROARFOREVER = function(msg)
         return
     end
 
+    if lower == "minimap" then
+        local shown = not RF.MinimapButtonShown()
+        RF.SetMinimapButtonShown(shown)
+        print("Roar Forever: minimap button " .. (shown and "shown" or "hidden") .. ".")
+        return
+    end
+
     if IsAddonSuppressed() then
         if lower == "status" then
             print("Roar Forever leaves emotes to the game in dungeons and battlegrounds.")
@@ -1389,7 +1420,7 @@ SlashCmdList.ROARFOREVER = function(msg)
 
         if not voiceSounds[testEmote] then
             print("Roar Forever: unknown test emote '" .. testEmote .. "'.")
-            print("Roar Forever: test options are roar, cheer, laugh, joke, moo, flee, retreat, welcome, hello, bye, yes, no, healme, rasp, flirt, oom, sigh, charge, cry, congrats, congratulate, followme, train, whistle, forthehorde, forthealliance, bearroar, catroar, wolfroar, aquaticroar, moonkinroar, travelroar.")
+            print("Roar Forever: test options are roar, cheer, laugh, giggle, chuckle, cackle, guffaw, rofl, gloat, joke, moo, flee, retreat, welcome, hello, bye, yes, no, healme, rasp, flirt, oom, sigh, charge, cry, congrats, congratulate, followme, train, whistle, forthehorde, forthealliance, bearroar, catroar, wolfroar, aquaticroar, moonkinroar, travelroar.")
             return
         end
 
@@ -1437,7 +1468,7 @@ SlashCmdList.ROARFOREVER = function(msg)
         return
     end
 
-    print("Roar Forever: /rf on | /rf off | /rf test [emote] | /rf status | /rf id <FileDataID> | /rf debugplay")
+    print("Roar Forever: /rf on | /rf off | /rf minimap | /rf test [emote] | /rf status | /rf id <FileDataID> | /rf debugplay")
 end
 
 -- Forever never announces /train, and does not wire faction cries at all.
@@ -1678,6 +1709,12 @@ end
 local animalSlashes = {
     { emote = "cheer", token = "CHEER", commands = { "/cheer" } },
     { emote = "laugh", token = "LAUGH", commands = { "/laugh", "/lol" } },
+    { emote = "giggle", token = "GIGGLE", commands = { "/giggle" } },
+    { emote = "chuckle", token = "CHUCKLE", commands = { "/chuckle" } },
+    { emote = "cackle", token = "CACKLE", commands = { "/cackle" } },
+    { emote = "guffaw", token = "GUFFAW", commands = { "/guffaw" } },
+    { emote = "rofl", token = "ROFL", commands = { "/rofl" } },
+    { emote = "gloat", token = "GLOAT", commands = { "/gloat" } },
     { emote = "joke", token = "JOKE", commands = { "/joke" } },
     { emote = "moo", token = "MOO", commands = { "/moo" } },
     { emote = "flee", token = "FLEE", commands = { "/flee" } },

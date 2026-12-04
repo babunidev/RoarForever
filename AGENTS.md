@@ -24,7 +24,7 @@ Follow [the documentation standard](docs/DOCUMENTATION.md) for first-person auth
 
 ## Where the files live
 
-Edit this repository only, at `~/Projects/RoarForever`, on branch `main`. After every change, commit it on `main` and copy the four runtime files (`RoarForever.toc`, `Locales.lua`, `RoarForever.lua`, `Options.lua`) into `World of Warcraft/_forever_/Interface/AddOns/RoarForever` so the game has the same build. That game folder is the install, not a second repository. Do not create a checkout beside it. A commit is not a release: do not tag, push, or publish to CurseForge or GitHub unless Babuni asks.
+Edit this repository only, at `~/Projects/RoarForever`, on branch `main`. After every change, commit it on `main` and copy the runtime files (`RoarForever.toc`, `Locales.lua`, `RoarForever.lua`, `Options.lua`, `Media/RoarForever.tga`) into `World of Warcraft/_forever_/Interface/AddOns/RoarForever` so the game has the same build. That game folder is the install, not a second repository. Do not create a checkout beside it. A commit is not a release: do not tag, push, or publish to CurseForge or GitHub unless Babuni asks.
 
 ## Repository layout
 

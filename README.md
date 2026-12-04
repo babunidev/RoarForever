@@ -8,6 +8,8 @@ Roar Forever restores missing character voice sounds when players use emotes in 
 
 The addon listens for supported emotes and plays the corresponding character voice when Forever does not reliably play it. It covers `/roar`, `/hello`, `/bye`, `/cheer`, `/laugh`, `/joke`, `/train`, the faction cries and a range of other familiar calls.
 
+`/giggle`, `/chuckle`, `/cackle`, `/guffaw`, `/rofl`, and `/gloat` play the speaker's laugh. The game has no separate recordings for them; retail plays the laugh, and Forever only does so for Sky Elves. Like `/roar`, they play for you, your group, and nearby players.
+
 `/roar` is restored for every race, including Sky Elves, whether the roar is yours, a party or raid member's, or a nearby player's. In bear form, dire bear form, cat form, ghost wolf, aquatic form, moonkin form, or travel form, a typed `/roar` sends one form line instead (`roars like a bear.`, `roars like a cat.`, `howls like a spirit wolf.`, `gurgles like a murloc.`, `hoots like a moonkin.`, or `roars like a cheetah.`) and plays that creature sound. A Skyborne bear says `roars like an ursera.` and plays the ursera's own voice. A Skyborne cat says `roars like a prideclaw.` and plays the prideclaw's own voice. Skyborne travel says `cries like a galestrider.` and plays the strider cry those isle birds use. Other races keep the shared bear, cat, and cheetah cries. Other Roar Forever users hear that sound from the line, including party and raid members. A macro or emote button that calls the roar emote directly still sends the normal roar sentence.
 
 While you are in one of those forms, the other voiced emotes the addon understands do the same kind of thing. `/joke` in bear form says `tells a joke like a bear, but nobody understands a word.` and plays the bear. A Skyborne joke in bear form names the ursera. `/train` stays a train whistle. Out of form, those emotes stay with the game.
@@ -25,18 +27,19 @@ See the [complete emote list and behavior](docs/EMOTE_REFERENCE.md).
 Download `RoarForever.zip` from CurseForge or from the assets on the GitHub release. Do not install the GitHub source archive; that download is the development repository.
 
 1. Extract `RoarForever.zip` into `World of Warcraft/_forever_/Interface/AddOns/`.
-2. Make sure the `RoarForever` directory contains only `RoarForever.toc`, `Locales.lua`, `RoarForever.lua` and `Options.lua`.
+2. Make sure the `RoarForever` directory contains only `RoarForever.toc`, `Locales.lua`, `RoarForever.lua`, `Options.lua` and the `Media` folder with `RoarForever.tga`.
 3. Restart the game and enable the addon.
 
 No external library, account-specific folder link or separate language download is required.
 
 ## Controls
 
-Type `/rf` or `/rf config` to open the movable options window. From there, enable or disable categories, preview their voices, and choose whether train, faction cries, and form roars include an announcement. Hello, bye, bear roar, cat roar, spirit wolf, aquatic form, moonkin, and cheetah are ordinary rows in that list. The bottom three rows are Skyborne ursera, prideclaw, and galestrider, and their speaker buttons play those cries.
+Click the Roar Forever banner on the minimap, or type `/rf` or `/rf config`, to open the movable options window. Drag the minimap button to move it around the map. Minimap button collectors can gather it, and the addon compartment has an entry too. From there, enable or disable categories, preview their voices, and choose whether train, faction cries, and form roars include an announcement. Hello, bye, bear roar, cat roar, spirit wolf, aquatic form, moonkin, and cheetah are ordinary rows in that list. The bottom three rows are Skyborne ursera, prideclaw, and galestrider, and their speaker buttons play those cries.
 
 | Command | Use |
 | --- | --- |
 | `/rf on` / `/rf off` | Enable or disable restored playback |
+| `/rf minimap` | Show or hide the minimap button |
 | `/rf test` | Test your character's mapped roar |
 | `/rf test <emote>` | Preview another mapped emote |
 | `/rf status` | Show voice and enabled settings |
@@ -55,7 +58,7 @@ For authoritative historical dates and versions, consult [CHANGELOG.md](CHANGELO
 
 ## Development and documentation
 
-Work happens in `~/Projects/RoarForever` on `main`. Every change is committed there and the four runtime files are copied into `World of Warcraft/_forever_/Interface/AddOns/RoarForever`. That game folder is the install, not a second copy of the repository. A commit is not a CurseForge or GitHub release.
+Work happens in `~/Projects/RoarForever` on `main`. Every change is committed there and the runtime files are copied into `World of Warcraft/_forever_/Interface/AddOns/RoarForever`. That game folder is the install, not a second copy of the repository. A commit is not a CurseForge or GitHub release.
 
 Run `python tests/test_addon.py` with the `lupa` package available to execute the Lua-mock checks. These are simulated WoW API tests, not confirmation of actual in-game audio or settings persistence. Tests and these documents are excluded from the install archive.
 

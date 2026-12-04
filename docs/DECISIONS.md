@@ -156,3 +156,11 @@ Roar Forever is the **WoW Forever voice-restoration project**, creatively relate
 ## 2026-11-13 — Licensing decision
 
 To make the reuse terms explicit, I approved MIT for original addon code, excluding game-client voice assets. This applies only to material for which the relevant rights can be granted; third-party contributors keep their own credits and licenses. AI assistance committed the license notice and updated project-facing documentation. This was a legal/documentation change, not a runtime feature or test.
+
+## 4 December 2026 — laugh for the laugh family, and a minimap button
+
+**Decision:** `/giggle`, `/chuckle`, `/cackle`, `/guffaw`, `/rofl`, and `/gloat` play the speaker's laugh, with their own rows, on by default. They play for the speaker and their group as well as nearby players, the same rule as `/roar`. Alongside it, I asked for a minimap button with the Roar Forever logo that opens the options and works with minimap button collectors.
+
+**Reasoning:** the client has no separate giggle, chuckle, or cackle recordings for the original races; each has one laugh file. Retail `EmotesTextSound` maps all six emotes to every race's laugh kit. Forever 1.60.1.71139 maps them only for the two Skyborne races, so the original races play nothing, even for the speaker. Retail sets the precedent, so these emotes follow it. For the button, LibDBIcon is what collectors know best, but its source carries no license text, so Roar Forever does not ship it. The addon has its own named minimap button and uses LibDBIcon only when another addon has already loaded it.
+
+**Verification boundary:** the mocked suite covers detection in all five languages, the self, group, and nearby playback, the toggles, the minimap button, the LibDBIcon path, and the compartment call. Every Forever 1.60.1.71139 `EmotesTextData` line was run through detection. Compared with the previous commit, the only change outside the six emotes is Spanish `/poke`, which no longer plays a laugh. No live listen has been done. A Skyborne giggle for yourself or your group may play twice if the client voices it too.

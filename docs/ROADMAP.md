@@ -6,6 +6,8 @@
 
 **0.6.10-beta** is the current release. Shapeshifted voiced emotes speak as the animal. Skyborne bear, cat, and travel use the ursera, prideclaw, and galestrider cries, and those three rows can be switched off. The install package remains the four runtime files only.
 
+**Unreleased on `main`:** giggle, chuckle, cackle, guffaw, rofl, and gloat play the laugh for everyone, and a minimap button opens the options. The install gains `Media/RoarForever.tga`. Both wait for a live check before release.
+
 Published tag **v0.6.6-beta** points to `01d0059485dc62e81e8600de740631e65edd7188` and disables RoarForever inside battlegrounds. **0.6.7-beta** restores Skyborne `/roar` for your own character, party and raid members, and nearby players. A live Sky Elf listen is still pending.
 
 ## Planned
@@ -23,6 +25,8 @@ On Forever 1.60.1.71037 those voices come from the Skyborne form models. The gal
 ## Live acceptance checklist
 
 - [ ] Solo, party and raid: self roar and another member's roar play once, including Skyborne.
+- [ ] Giggle, chuckle, cackle, guffaw, rofl, and gloat play one laugh for self, group, and nearby players. A Skyborne giggle in a group should be checked for a doubled laugh.
+- [ ] The minimap button shows the banner, opens the options, moves, hides, and stays where it was after `/reload`. Check it with a minimap button collector, and the compartment entry.
 - [ ] Train remains native for self/group; nearby outsiders restore its announcement once.
 - [ ] Faction cries play once from slash and direct DoEmote macro, including own echoed chat; group listeners hear one voice.
 - [x] Battleground: live testing after the hard-disable produced no addon errors or protected-action reports.

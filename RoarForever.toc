@@ -4,6 +4,8 @@
 ## Author: Babuni.dev
 ## Version: 0.6.10-beta
 ## SavedVariables: RoarForeverDB
+## IconTexture: Interface\AddOns\RoarForever\Media\RoarForever
+## AddonCompartmentFunc: RoarForever_OnAddonCompartmentClick
 
 Locales.lua
 RoarForever.lua

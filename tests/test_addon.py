@@ -25,9 +25,16 @@ def boot(locale='enUS', saved=None):
         function GetLocale() return testLocale end
         local noop=function() end
         local methods={}
-        for _,k in ipairs({'SetSize','SetPoint','SetFrameStrata','SetClampedToScreen',
+        for _,k in ipairs({'SetSize','SetFrameStrata','SetClampedToScreen',
             'SetMovable','EnableMouse','RegisterForDrag','StartMoving','StopMovingOrSizing',
-            'SetWidth','SetJustifyH','SetScrollChild','SetTexture','SetOwner'}) do methods[k]=noop end
+            'SetWidth','SetJustifyH','SetScrollChild','SetTexture','SetOwner','RegisterForClicks',
+            'SetHighlightTexture','SetFrameLevel','AddLine'}) do methods[k]=noop end
+        function methods:ClearAllPoints() self.point=nil end
+        function methods:SetPoint(...) self.point={...} end
+        function methods:GetWidth() return 140 end
+        function methods:GetHeight() return 140 end
+        function methods:GetCenter() return 500,400 end
+        function methods:GetEffectiveScale() return 1 end
         function methods:SetText(t) self.text=t end
         function methods:RegisterEvent(e) self.events[e]=true end
         function methods:SetScript(e,f) self.scripts[e]=f end
@@ -160,11 +167,11 @@ for locale in ('enUS','deDE','frFR','esES','ruRU','enGB','esMX'):
         text=re.sub(r'\|3-\d\((.*?)\)',r'\1',text).replace('|2 ', 'de ')
         text=re.sub(r'%(?:[12]\$)?s','Alice',text)
         result=detect(text,'CHAT_MSG_TEXT_EMOTE','Alice')
-        assert result==row[1], (locale,text,row[1],result)
+        assert result==(row[1] or None), (locale,text,row[1],result)
         count+=1
     ns.OpenOptions()
     assert len(lua.globals().RoarForeverOptions.rows)==0  # keyed table, checked below
-    assert sum(1 for _ in lua.globals().RoarForeverOptions.rows.items())==33
+    assert sum(1 for _ in lua.globals().RoarForeverOptions.rows.items())==39
 
 lua,ns=boot()
 lua.execute('''
@@ -622,8 +629,137 @@ local before=#sounds
 for _,f in ipairs(frames) do
     if f.kind=='Button' and f.scripts.OnEnter then f.scripts.OnClick(f) end
 end
-assert(#sounds==before+33 and #sent==0)
+assert(#sounds==before+39 and #sent==0)
 RoarForeverDB=true
 assert(RF.AddonEnabled() and RF.EmoteEnabled('joke'))
 ''')
-print(f'PASS: {count} translated templates; 7 locales; UI/settings/previews; native group exclusions; group roar and faction cries; protected faction-slash isolation; battleground hard-disable; legacy packet timing/echo immunity; speaker exclusivity; bounded/idle cache cleanup; secret identity guards; detection regressions.')
+
+# Laugh family: giggle, chuckle, cackle, guffaw, rofl, and gloat play the
+# speaker's laugh file for everyone, the speaker and their group included.
+lua,ns=boot()
+lua.execute('''
+local laugh=540268 -- GnomeFemale laugh
+assert(DetectEmote('You giggle.','CHAT_MSG_TEXT_EMOTE','Tester')=='giggle')
+assert(DetectEmote('Other rolls on the floor laughing at you.','CHAT_MSG_TEXT_EMOTE','Other')=='rofl')
+assert(DetectEmote('Other pokes his belly and giggles.','CHAT_MSG_TEXT_EMOTE','Other')==nil)
+assert(DetectEmote('Other snickers softly.','CHAT_MSG_TEXT_EMOTE','Other')==nil)
+local lines={
+    giggle='giggles.', chuckle='lets out a hearty chuckle.',
+    cackle='cackles maniacally at the situation.', guffaw='lets out a boisterous guffaw!',
+    rofl='rolls on the floor laughing.', gloat="gloats over everyone's misfortune.",
+}
+grouped=true; units.party1={name='Friend',realm='Home',guid='Player-friend'}
+units.target={name='Stranger',realm='Away',guid='Player-stranger'}
+for emote,line in pairs(lines) do
+    assert(RF.EmoteEnabled(emote))
+    local before=#sounds
+    now=now+1; event('CHAT_MSG_TEXT_EMOTE','Tester '..line,'Tester','Player-self')
+    now=now+1; event('CHAT_MSG_TEXT_EMOTE','Friend '..line,'Friend','Player-friend')
+    now=now+1; event('CHAT_MSG_TEXT_EMOTE','Stranger '..line,'Stranger','Player-stranger')
+    assert(#sounds==before+3, emote)
+    for i=before+1,#sounds do assert(sounds[i]==laugh, emote) end
+    RF.SettingsDB().emotes[emote]=false
+    now=now+1; event('CHAT_MSG_TEXT_EMOTE','Stranger '..line,'Stranger','Player-stranger')
+    assert(#sounds==before+3, emote)
+    RF.SettingsDB().emotes[emote]=true
+end
+-- The client still voices a group laugh, so /laugh keeps the native rule.
+local before=#sounds
+now=now+1; event('CHAT_MSG_TEXT_EMOTE','Friend laughs.','Friend','Player-friend')
+assert(#sounds==before)
+-- Skyborne giggles play the Skyborne laugh (cackle) files.
+guidRace['Player-stranger']='Skyborne'
+now=now+1; event('CHAT_MSG_TEXT_EMOTE','Stranger giggles.','Stranger','Player-stranger')
+local id=sounds[#sounds]
+assert(#sounds==before+1 and (id==8036475 or id==8036477 or id==8036479 or id==8036481))
+-- Out of form /giggle is the native token; in bear form it is animal speech.
+local doBefore=#doEmoteCalls
+SlashCmdList.ROARFOREVERGIGGLE()
+assert(#doEmoteCalls==doBefore+1 and doEmoteCalls[#doEmoteCalls]=='GIGGLE')
+playerAuras.player={5487}; now=now+1
+local sentBefore=#sent
+SlashCmdList.ROARFOREVERROFL()
+assert(#sent==sentBefore+1 and sent[#sent].text=='rolls on the floor laughing like a bear, but nobody understands a word.')
+now=now+1; event('CHAT_MSG_EMOTE','Stranger '..sent[#sent].text,'Stranger','Player-stranger')
+assert(sounds[#sounds]==8207931)
+playerAuras.player=nil
+''')
+for locale in ('esES',):
+    lua,ns=boot(locale)
+    assert lua.globals().DetectEmote('Alice se golpea la barriga y se ríe.','CHAT_MSG_TEXT_EMOTE','Alice') is None
+
+# Minimap button: the addon's own button when no LibDBIcon is loaded.
+lua,ns=boot()
+lua.execute('''
+Minimap=CreateFrame('Frame')
+cursor={500,470}
+function GetCursorPosition() return cursor[1],cursor[2] end
+function GetMinimapShape() return 'ROUND' end
+event('PLAYER_LOGIN')
+local button=RoarForeverMinimapButton
+assert(button and button.parent==Minimap)
+assert(RF.MinimapButtonShown() and button.shown~=false)
+assert(button.point[1]=='CENTER' and button.point[2]==Minimap)
+button.scripts.OnClick(button)
+assert(RoarForeverOptions:IsShown())
+assert(RoarForeverOptions.minimap.checked==true)
+button.scripts.OnClick(button)
+assert(not RoarForeverOptions:IsShown())
+-- Dragging straight up stores 90 degrees and places the button above the map.
+button.scripts.OnDragStart(button)
+button.scripts.OnUpdate(button,0)
+button.scripts.OnDragStop(button)
+assert(button.scripts.OnUpdate==nil)
+assert(math.abs(RoarForeverDB.minimap.minimapPos-90)<0.001)
+assert(math.abs(button.point[4])<0.001 and math.abs(button.point[5]-75)<0.001)
+-- The options checkbox and /rf minimap hide and show it, and the choice is saved.
+RF.OpenOptions()
+RoarForeverOptions.minimap.checked=false; RoarForeverOptions.minimap.scripts.OnClick(RoarForeverOptions.minimap)
+assert(RoarForeverDB.minimap.hide==true and button.shown==false)
+SlashCmdList.ROARFOREVER('minimap')
+assert(RoarForeverDB.minimap.hide==false and button.shown==true)
+-- The addon compartment opens the same window.
+RF.OpenOptions(); assert(not RoarForeverOptions:IsShown())
+RoarForever_OnAddonCompartmentClick(); assert(RoarForeverOptions:IsShown())
+-- A second login event does not build a second button.
+local frameCount=#frames; event('PLAYER_LOGIN'); assert(#frames==frameCount)
+''')
+
+# A saved hidden button stays hidden after login.
+lua,ns=boot(saved="RoarForeverDB={minimap={hide=true,minimapPos=45}}")
+lua.execute('''
+Minimap=CreateFrame('Frame'); function GetMinimapShape() return 'SQUARE' end
+event('PLAYER_LOGIN')
+assert(RoarForeverMinimapButton.shown==false and not RF.MinimapButtonShown())
+-- On a square map the 45 degree button sits in the corner.
+local p=RoarForeverMinimapButton.point
+assert(math.abs(p[4]-75)<0.001 and math.abs(p[5]-75)<0.001)
+''')
+
+# When another addon has loaded LibDBIcon, register through it instead.
+lua,ns=boot()
+lua.execute('''
+Minimap=CreateFrame('Frame')
+local objects={}; iconCalls={}
+local ldb={
+    NewDataObject=function(self,name,obj) objects[name]=obj; return obj end,
+    GetDataObjectByName=function(self,name) return objects[name] end,
+}
+local dbicon={
+    Register=function(self,name,obj,db) iconCalls[#iconCalls+1]={'Register',name,obj,db} end,
+    Show=function(self,name) iconCalls[#iconCalls+1]={'Show',name} end,
+    Hide=function(self,name) iconCalls[#iconCalls+1]={'Hide',name} end,
+}
+local libs={['LibDataBroker-1.1']=ldb,['LibDBIcon-1.0']=dbicon}
+LibStub=setmetatable({}, {__call=function(_,name) return libs[name] end})
+event('PLAYER_LOGIN')
+assert(RoarForeverMinimapButton==nil)
+assert(#iconCalls==1 and iconCalls[1][1]=='Register' and iconCalls[1][2]=='RoarForever')
+assert(iconCalls[1][4]==RoarForeverDB.minimap)
+local launcher=iconCalls[1][3]
+assert(launcher.type=='launcher' and launcher.icon=='Interface\\\\AddOns\\\\RoarForever\\\\Media\\\\RoarForever')
+launcher.OnClick(); assert(RoarForeverOptions:IsShown())
+RF.SetMinimapButtonShown(false)
+assert(iconCalls[2][1]=='Hide' and RoarForeverDB.minimap.hide==true)
+''')
+print(f'PASS: {count} translated templates; 7 locales; UI/settings/previews; native group exclusions; group roar and faction cries; protected faction-slash isolation; battleground hard-disable; legacy packet timing/echo immunity; speaker exclusivity; bounded/idle cache cleanup; secret identity guards; detection regressions; laugh family for everyone; minimap button, LibDBIcon and compartment.')

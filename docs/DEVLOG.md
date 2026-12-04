@@ -161,3 +161,11 @@ Shapeshifted voice emotes now speak as the animal, and the Skyborne lines name t
 The Skyborne ursera, prideclaw, and galestrider rows were accepted in game, and publication was the next step. The annotated tag is `v0.6.10-beta`. The public notes are the player section of the changelog. The install file is the four runtime files. Cursor (Grok 4.7) prepared the tag, the GitHub release, and that archive. CurseForge still has to finish processing the tag before the download can be checked.
 
 The unfinished work had landed in a second checkout beside the installed addon. That checkout was behind this repository. The code and notes now live here, on `main`, in `~/Projects/RoarForever`. Each change is committed locally and the four runtime files are copied into the game AddOns folder. That is not a CurseForge release. Cursor (Grok 4.7) moved the files and updated the notes. No live listen was done in this pass.
+
+## 4 December 2026 — giggles, chuckles, and a minimap button
+
+It always seemed sad and a little strange that `/giggle`, `/chuckle`, and `/cackle` make no sound. Before deciding anything, I wanted to know whether the game files hid recordings for them. Claude Code (Claude Opus 5.5) searched the community listfile and Forever's own tables on wago.tools. The original races have one laugh each and nothing else. Forever's `EmotesTextSound` gives the laugh-type emotes a sound only for Skyborne, and that sound is the laugh. Retail gives every race its laugh for all six, `/guffaw`, `/rofl`, and `/gloat` included.
+
+If retail does it, so do we. The six emotes now play the laugh, each with its own row, on by default. Alongside that, I wanted a minimap button with the Roar Forever banner that opens the menu and works with the addons that collect minimap buttons. Claude Code (Claude Opus 5.5) wired the six emotes, pulled their lines from the Forever tables in all five languages, made the icon from my banner, built the button, and extended the tests. Because LibDBIcon has no license text, the addon uses it only when another addon has already loaded it. In every other case Roar Forever shows its own button. Running every game emote line through detection showed that Spanish `/poke` had been playing a laugh. It is now silent, as it is on retail.
+
+This build is installed locally for a live test. It is not released.
