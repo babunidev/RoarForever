@@ -169,3 +169,7 @@ It always seemed sad and a little strange that `/giggle`, `/chuckle`, and `/cack
 If retail does it, so do we. The six emotes now play the laugh, each with its own row, on by default. Alongside that, I wanted a minimap button with the Roar Forever banner that opens the menu and works with the addons that collect minimap buttons. Claude Code (Claude Opus 5.5) wired the six emotes, pulled their lines from the Forever tables in all five languages, made the icon from my banner, built the button, and extended the tests. Because LibDBIcon has no license text, the addon uses it only when another addon has already loaded it. In every other case Roar Forever shows its own button. Running every game emote line through detection showed that Spanish `/poke` had been playing a laugh. It is now silent, as it is on retail.
 
 This build is installed locally for a live test. It is not released.
+
+## 4 December 2026 — releasing 0.6.11-beta
+
+I tried the build in game, it looked good, and I asked for the release. The annotated tag is `v0.6.11-beta`. The public notes are the player section of the changelog. The install file is the four runtime files plus the banner icon. Claude Code (Claude Opus 5.5) prepared the tag, the GitHub release, and that archive. CurseForge still has to finish processing the tag before the download can be checked.

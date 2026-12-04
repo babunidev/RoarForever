@@ -164,3 +164,11 @@ To make the reuse terms explicit, I approved MIT for original addon code, exclud
 **Reasoning:** the client has no separate giggle, chuckle, or cackle recordings for the original races; each has one laugh file. Retail `EmotesTextSound` maps all six emotes to every race's laugh kit. Forever 1.60.1.71139 maps them only for the two Skyborne races, so the original races play nothing, even for the speaker. Retail sets the precedent, so these emotes follow it. For the button, LibDBIcon is what collectors know best, but its source carries no license text, so Roar Forever does not ship it. The addon has its own named minimap button and uses LibDBIcon only when another addon has already loaded it.
 
 **Verification boundary:** the mocked suite covers detection in all five languages, the self, group, and nearby playback, the toggles, the minimap button, the LibDBIcon path, and the compartment call. Every Forever 1.60.1.71139 `EmotesTextData` line was run through detection. Compared with the previous commit, the only change outside the six emotes is Spanish `/poke`, which no longer plays a laugh. No live listen has been done. A Skyborne giggle for yourself or your group may play twice if the client voices it too.
+
+## 4 December 2026 — publish 0.6.11-beta
+
+**Decision:** tag `v0.6.11-beta` and publish it. The GitHub release notes are the player-facing 0.6.11 section of `CHANGELOG.md`. The install archive contains `RoarForever.toc`, `Locales.lua`, `RoarForever.lua`, `Options.lua`, and `Media/RoarForever.tga`.
+
+**Reasoning:** Babuni tried the build in game, judged it good, and asked for this release. CurseForge reads `CHANGELOG.md` through `.pkgmeta`, which does not ignore `Media/`.
+
+**Verification boundary:** the automated suite must pass on the tagged commit. CurseForge processing and the downloadable archive remain a later check. This does not claim that every emote, race, language, or minimap collector was checked live.

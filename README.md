@@ -2,7 +2,7 @@
 
 Roar Forever restores missing character voice sounds when players use emotes in **World of Warcraft Forever**. It uses voice files already present in the game client—no additional voice pack is required.
 
-**Creative direction:** Babuni · **Current build:** 0.6.10-beta · **Target:** Forever 1.60.1, Interface `16001` · **Settings:** account-wide `RoarForeverDB`
+**Creative direction:** Babuni · **Current build:** 0.6.11-beta · **Target:** Forever 1.60.1, Interface `16001` · **Settings:** account-wide `RoarForeverDB`
 
 ## What you hear
 
@@ -50,7 +50,7 @@ Click the Roar Forever banner on the minimap, or type `/rf` or `/rf config`, to 
 
 ## Version and verification
 
-**0.6.10-beta** is the current release. Shapeshifted voice emotes speak as the animal, and Skyborne form lines name the ursera, prideclaw, and galestrider. **0.6.9-beta** leaves emotes to the game in dungeons, battlegrounds, and arenas. **0.6.8-beta** adds hello, bye, and form roars. **0.6.7-beta** restores Sky Elf `/roar` for you and for other players. **0.6.6-beta** is the tagged battleground release on commit `01d0059485dc62e81e8600de740631e65edd7188`.
+**0.6.11-beta** is the current release. `/giggle`, `/chuckle`, `/cackle`, `/guffaw`, `/rofl`, and `/gloat` play the laugh, and a minimap button opens the options. **0.6.10-beta**: shapeshifted voice emotes speak as the animal, and Skyborne form lines name the ursera, prideclaw, and galestrider. **0.6.9-beta** leaves emotes to the game in dungeons, battlegrounds, and arenas. **0.6.8-beta** adds hello, bye, and form roars. **0.6.7-beta** restores Sky Elf `/roar` for you and for other players. **0.6.6-beta** is the tagged battleground release on commit `01d0059485dc62e81e8600de740631e65edd7188`.
 
 A battleground safeguard was tested live: Roar Forever disables itself in battleground instances to avoid protected-action failures and resumes outside them. This result does not mean that every sound, race, language or instance has been fully tested. A live listen with two Sky Elf characters is still pending.
 

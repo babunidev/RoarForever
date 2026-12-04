@@ -4,9 +4,9 @@
 
 ## Current state
 
-**0.6.10-beta** is the current release. Shapeshifted voiced emotes speak as the animal. Skyborne bear, cat, and travel use the ursera, prideclaw, and galestrider cries, and those three rows can be switched off. The install package remains the four runtime files only.
+**0.6.11-beta** is the current release. Giggle, chuckle, cackle, guffaw, rofl, and gloat play the laugh for everyone, and a minimap button opens the options. The install package is the four runtime files plus `Media/RoarForever.tga`.
 
-**Unreleased on `main`:** giggle, chuckle, cackle, guffaw, rofl, and gloat play the laugh for everyone, and a minimap button opens the options. The install gains `Media/RoarForever.tga`. Both wait for a live check before release.
+**0.6.10-beta**: shapeshifted voiced emotes speak as the animal. Skyborne bear, cat, and travel use the ursera, prideclaw, and galestrider cries, and those three rows can be switched off.
 
 Published tag **v0.6.6-beta** points to `01d0059485dc62e81e8600de740631e65edd7188` and disables RoarForever inside battlegrounds. **0.6.7-beta** restores Skyborne `/roar` for your own character, party and raid members, and nearby players. A live Sky Elf listen is still pending.
 

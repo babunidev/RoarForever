@@ -2,7 +2,7 @@
 ## Title: Roar Forever
 ## Notes: Restores missing player-character voice emote sounds in World of Warcraft: Forever.
 ## Author: Babuni.dev
-## Version: 0.6.10-beta
+## Version: 0.6.11-beta
 ## SavedVariables: RoarForeverDB
 ## IconTexture: Interface\AddOns\RoarForever\Media\RoarForever
 ## AddonCompartmentFunc: RoarForever_OnAddonCompartmentClick

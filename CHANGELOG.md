@@ -2,7 +2,7 @@
 
 Release notes for the standalone player voice-emote sound addon.
 
-## Unreleased
+## 0.6.11-beta — 2026-12-04
 
 - `/giggle`, `/chuckle`, `/cackle`, `/guffaw`, `/rofl`, and `/gloat` play the speaker's laugh. These emotes have no recordings of their own; retail plays the laugh for them, and Forever only did so for Skyborne. They play for you, your group, and nearby players, like `/roar`.
 - The options list has a row for each of those six, on by default, with a speaker button.
