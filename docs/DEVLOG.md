@@ -173,3 +173,9 @@ This build is installed locally for a live test. It is not released.
 ## 4 December 2026 — releasing 0.6.11-beta
 
 I tried the build in game, it looked good, and I asked for the release. The annotated tag is `v0.6.11-beta`. The public notes are the player section of the changelog. The install file is the four runtime files plus the banner icon. Claude Code (Claude Opus 5.5) prepared the tag, the GitHub release, and that archive. CurseForge still has to finish processing the tag before the download can be checked.
+
+## 7 December 2026 — roaring at someone
+
+A player's feedback pointed out two things that should have been there already. Typing `/rawr` ought to give the proper roar, and the custom emotes ignored the target. Game emotes aim at whoever you have targeted, so every emote the addon changes should do that too. That was an oversight.
+
+Claude Code (Claude Opus 5.5) found `/rawr` among Forever 1.60.1.71309's own names for roar and added it, wrote the targeted wording for each line, changed detection so other addon users recognize a line with a name in it, and extended the tests. The simulated suite passes. This build is installed locally for a live test. It is not released.

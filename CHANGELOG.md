@@ -2,6 +2,13 @@
 
 Release notes for the standalone player voice-emote sound addon.
 
+## Unreleased
+
+- `/rawr` does the same as `/roar`, including the animal roar in a form.
+- With a target, the form lines, `/train`, and the faction cries name it: `roars at Hogger like a bear.`, `tells Hogger a joke like a bear, but nobody understands a word.`, `blows a train whistle at Hogger. Choo choo!` Without a target, with yourself targeted, or when the game hides the target's name, the lines stay as they were.
+- Other players need this version to hear a line that names a target.
+- Out of form, a name typed after an emote, such as `/cheer Bob`, is passed on to the game.
+
 ## 0.6.11-beta — 2026-12-04
 
 - `/giggle`, `/chuckle`, `/cackle`, `/guffaw`, `/rofl`, and `/gloat` play the speaker's laugh. These emotes have no recordings of their own; retail plays the laugh for them, and Forever only did so for Skyborne. They play for you, your group, and nearby players, like `/roar`.

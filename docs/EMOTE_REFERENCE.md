@@ -14,7 +14,7 @@ These switches control which built-in game voice-emote sounds Roar Forever resto
 
 ## Restored emotes
 
-- `/roar` — restored for your own character and other players.
+- `/roar` / `/rawr` — restored for your own character and other players.
 - `/cheer` — restores the race/sex-specific cheer for other players.
 - `/laugh` / `/lol` — restores the race/sex-specific laugh for other players.
 - `/giggle`, `/chuckle`, `/cackle`, `/guffaw`, `/rofl`, `/gloat` — play the speaker's laugh, for you, your group, and nearby players. No race has separate recordings for these in the client. Retail `EmotesTextSound` maps all six to each race's laugh kit; Forever 1.60.1.71139 maps them only for High Order and Windshaper Skyborne, so the other races were silent. Skyborne plays its own laugh (cackle) files. Each emote has its own row. Spanish chuckle shares its targeted lines with laugh, Spanish guffaw shares one line with chuckle, and French giggle shares two lines with chuckle. Those identical lines follow the earlier row, because the chat text cannot tell them apart. `/poke` and `/snicker` stay silent in the client and on retail, and their lines are listed so no laugh line claims them.
@@ -40,6 +40,10 @@ These switches control which built-in game voice-emote sounds Roar Forever resto
 - `/train` — Roar Forever takes over `/train`, plays the normal choo-choo, and can announce "blows a train whistle. Choo choo!" Other Roar Forever users restore train when they receive its chat announcement and the game does not already play it. In a party or raid, group-member train stays with the native client sound (no addon double).
 - `/forthehorde` / `/fth` — Horde-only. Plays the race/sex “For the Horde!” voice and optional announce line. Other Roar Forever users hear it when they receive its chat announcement, including in a party or raid.
 - `/forthealliance` / `/fta` — Alliance-only. Same behavior with the “For the Alliance!” voices. Forever does not currently wire either native faction-emote token, so the cheer animation may be missing until Blizzard adds it. Using the wrong faction’s command prints a short refusal. No Skyborne faction-cry recording was found in the client.
+
+### Lines that name your target
+
+Form roars, shapeshifted voice emotes, `/train`, and the faction cries name the current target, player or creature: `roars at Hogger like a bear.`, `cheers for the Horde at Hogger! For the Horde!` The plain line is sent without a target, with yourself targeted, or when the target's name is secret. Receivers match the whole line around the name. A name must not start with a lowercase letter, so prose such as `roars at the moon like a bear.` plays nothing. Versions up to 0.6.11-beta recognize only the plain lines. In a form, a name typed after the command is ignored and the current target is used; out of form it is passed to the game.
 
 ### Chat-driven playback
 

@@ -172,3 +172,11 @@ To make the reuse terms explicit, I approved MIT for original addon code, exclud
 **Reasoning:** Babuni tried the build in game, judged it good, and asked for this release. CurseForge reads `CHANGELOG.md` through `.pkgmeta`, which does not ignore `Media/`.
 
 **Verification boundary:** the automated suite must pass on the tagged commit. CurseForge processing and the downloadable archive remain a later check. This does not claim that every emote, race, language, or minimap collector was checked live.
+
+## 7 December 2026 — custom lines name the target
+
+**Decision:** every line the addon sends itself names the current target, and `/rawr` is treated as `/roar`. This came from player feedback I agreed with.
+
+**Reasoning:** the game's own emotes already aim at the target. Receivers used to accept only exact sentences, so detection now allows one free part, the name. Claude Code (Claude Opus 5.5) proposed and implemented the wording and the name rule: a name cannot start with a lowercase letter, which keeps most roleplay prose silent. A secret target name is skipped and the plain line is sent. The cost is that users of 0.6.11-beta and earlier do not hear targeted lines until they update.
+
+**Verification boundary:** the mocked suite sends every form line with a target and reads it back. No live check has been done, including how Forever returns a targeted player's two-part name.

@@ -811,6 +811,7 @@ for _, entry in ipairs(RF.locale.templates) do
 end
 
 local TRAIN_LINE = "blows a train whistle. Choo choo!"
+local TRAIN_TARGET_LINE = "blows a train whistle at %s. Choo choo!"
 
 -- English on every client, like /train, so other Roar Forever users can tell
 -- the shapeshift from the emote line alone. Skyborne lines name the Zephras
@@ -863,8 +864,40 @@ local animalActions = {
     forthehorde = "cheers for the Horde",
     forthealliance = "cheers for the Alliance",
 }
+-- The same actions aimed at the current target.
+local animalTargetActions = {
+    cheer = "cheers at %s",
+    laugh = "laughs at %s",
+    giggle = "giggles at %s",
+    chuckle = "chuckles at %s",
+    cackle = "cackles at %s",
+    guffaw = "guffaws at %s",
+    rofl = "rolls on the floor laughing at %s",
+    gloat = "gloats at %s",
+    joke = "tells %s a joke",
+    moo = "moos at %s",
+    flee = "flees from %s",
+    welcome = "welcomes %s",
+    hello = "says hello to %s",
+    bye = "says goodbye to %s",
+    yes = "agrees with %s",
+    no = "disagrees with %s",
+    healme = "calls to %s for healing",
+    rasp = "blows a raspberry at %s",
+    flirt = "flirts with %s",
+    oom = "gasps at %s for mana",
+    sigh = "sighs at %s",
+    charge = "charges at %s",
+    cry = "cries on %s's shoulder",
+    congrats = "congratulates %s",
+    followme = "asks %s to follow",
+    whistle = "whistles at %s",
+    forthehorde = "cheers at %s for the Horde",
+    forthealliance = "cheers at %s for the Alliance",
+}
 
-local function FormSpeechLine(formName, race)
+-- With a target, "roars like a bear." becomes "roars at Name like a bear."
+local function FormSpeechLine(formName, race, target)
     local verbs = formRoarVerb[formName]
     local creatures = formCreature[formName]
     if not verbs or not creatures then
@@ -872,11 +905,17 @@ local function FormSpeechLine(formName, race)
     end
     local verb = (race and verbs[race]) or verbs.default
     local creature = (race and creatures[race]) or creatures.default
+    if target then
+        verb = verb:gsub(" like$", "") .. " at " .. target .. " like"
+    end
     return verb .. " " .. creature .. "."
 end
 
-local function AnimalLine(emoteName, formName, voiceKey)
+local function AnimalLine(emoteName, formName, voiceKey, target)
     local action = animalActions[emoteName]
+    if target and animalTargetActions[emoteName] then
+        action = animalTargetActions[emoteName]:format(target)
+    end
     local creatures = formCreature[formName]
     if not action or not creatures then
         return nil
@@ -907,6 +946,7 @@ local factionEmotes = {
         token = "FORTHEHORDE",
         altTokens = { HORDE = true },
         line = "cheers for the Horde! For the Horde!",
+        targetLine = "cheers for the Horde at %s! For the Horde!",
         slash = "/forthehorde",
     },
     forthealliance = {
@@ -914,6 +954,7 @@ local factionEmotes = {
         token = "FORTHEALLIANCE",
         altTokens = { ALLIANCE = true },
         line = "cheers for the Alliance! For the Alliance!",
+        targetLine = "cheers for the Alliance at %s! For the Alliance!",
         slash = "/forthealliance",
     },
 }
@@ -926,46 +967,118 @@ for emoteName, info in pairs(factionEmotes) do
     end
 end
 
-local function MatchesCustomEmoteLine(text, sender, line)
-    local plainSender = PlainString(sender)
-    local normalizedSender = NormalizeName(plainSender)
+-- Names the custom lines accept as a target. Senders and receivers share this
+-- check, so a line is only aimed when other Roar Forever users can read it.
+-- Game names never start with a lowercase letter, which keeps ordinary prose
+-- such as "roars at the moon like a bear." from playing a sound.
+local MAX_TARGET_NAME = 64
+local function IsTargetName(name)
+    return name ~= "" and #name <= MAX_TARGET_NAME and not name:find("^[%l%s]") and not name:find("[|%%%c]")
+end
 
-    return text == line
-        or (plainSender and text == plainSender .. " " .. line)
-        or (normalizedSender and text == normalizedSender .. " " .. line)
+-- The name of the current target, or nil without one, when it is the player,
+-- or when Forever keeps its name secret.
+local function GetTargetName()
+    if not UnitExists("target") then
+        return nil
+    end
+    local name = SafeUnitName("target")
+    if not name or not IsTargetName(name) then
+        return nil
+    end
+    local guid = SafeUnitGUID("target")
+    if guid then
+        if guid == SafeUnitGUID("player") then
+            return nil
+        end
+    elseif name == SafeUnitName("player") then
+        return nil
+    end
+    return name
 end
 
 -- Exact English lines. A racial line forces that race's creature file even
 -- when the sender's race cannot be resolved.
 local customLines = {}
+-- Targeted lines, split around the target's name.
+local targetLines = {}
 local function AddCustomLine(line, emote, race)
     if line then
         customLines[line] = { emote = emote, race = race }
     end
 end
 
+local function AddTargetLine(template, emote, race)
+    local first, last = template:find("%s", 1, true)
+    targetLines[#targetLines + 1] = {
+        prefix = template:sub(1, first - 1),
+        suffix = template:sub(last + 1),
+        emote = emote,
+        race = race,
+    }
+end
+
 AddCustomLine(TRAIN_LINE, "train", nil)
+AddTargetLine(TRAIN_TARGET_LINE, "train", nil)
 for formName, line in pairs(formRoarLines) do
     AddCustomLine(line, formName, nil)
+    AddTargetLine(FormSpeechLine(formName, nil, "%s"), formName, nil)
     local creatures = formCreature[formName]
     for race in pairs(creatures) do
         if race ~= "default" then
             AddCustomLine(FormSpeechLine(formName, race), formName, race)
+            AddTargetLine(FormSpeechLine(formName, race, "%s"), formName, race)
         end
     end
 end
 for emoteName in pairs(animalActions) do
     for formName in pairs(formCreature) do
         AddCustomLine(AnimalLine(emoteName, formName, nil), formName, nil)
+        AddTargetLine(AnimalLine(emoteName, formName, nil, "%s"), formName, nil)
         for race in pairs(formCreature[formName]) do
             if race ~= "default" then
                 AddCustomLine(AnimalLine(emoteName, formName, race .. "Male"), formName, race)
+                AddTargetLine(AnimalLine(emoteName, formName, race .. "Male", "%s"), formName, race)
             end
         end
     end
 end
 for emoteName, info in pairs(factionEmotes) do
     AddCustomLine(info.line, emoteName, nil)
+    AddTargetLine(info.targetLine, emoteName, nil)
+end
+
+local function MatchCustomLine(text)
+    local exact = customLines[text]
+    if exact then
+        return exact
+    end
+    for _, entry in ipairs(targetLines) do
+        local prefix, suffix = entry.prefix, entry.suffix
+        if #text > #prefix + #suffix and text:sub(1, #prefix) == prefix and text:sub(-#suffix) == suffix
+            and IsTargetName(text:sub(#prefix + 1, -#suffix - 1)) then
+            return entry
+        end
+    end
+    return nil
+end
+
+-- The event text may or may not start with the sender's name.
+local function FindCustomLine(text, sender)
+    local found = MatchCustomLine(text)
+    if found then
+        return found
+    end
+    sender = PlainString(sender)
+    for _, name in ipairs({ sender or "", NormalizeName(sender) or "" }) do
+        if name ~= "" and text:sub(1, #name + 1) == name .. " " then
+            found = MatchCustomLine(text:sub(#name + 2))
+            if found then
+                return found
+            end
+        end
+    end
+    return nil
 end
 
 local function DetectEmote(text, event, sender)
@@ -973,11 +1086,11 @@ local function DetectEmote(text, event, sender)
     if not text then return nil end
     text = NormalizeText(text)
     if event == "CHAT_MSG_EMOTE" then
-        -- Custom emotes are arbitrary prose. Accept only exact addon messages.
-        for line, info in pairs(customLines) do
-            if MatchesCustomEmoteLine(text, sender, line) then
-                return info.emote, info.race
-            end
+        -- Custom emotes are arbitrary prose. Accept only exact addon messages,
+        -- where the one free part is a target's name.
+        local info = FindCustomLine(text, sender)
+        if info then
+            return info.emote, info.race
         end
         return nil
     end
@@ -1513,6 +1626,11 @@ local function AnnounceCustomLineFromInput(emoteName, line)
     AnnounceCustomLine(emoteName, line)
 end
 
+local function TrainLine()
+    local target = GetTargetName()
+    return target and TRAIN_TARGET_LINE:format(target) or TRAIN_LINE
+end
+
 local function IsTrainToken(emote)
     return type(emote) == "string" and string.upper(emote) == "TRAIN"
 end
@@ -1559,7 +1677,8 @@ local function HandleFactionCry(emoteName, fromDoEmote)
     if AddonOperational() and EmoteEnabled(emoteName) then
         PlayLocalFactionCry(emoteName)
     end
-    AnnounceCustomLineFromInput(emoteName, info.line)
+    local target = GetTargetName()
+    AnnounceCustomLineFromInput(emoteName, target and info.targetLine:format(target) or info.line)
 end
 
 -- Returns spellId, finished. finished is true when the aura index is past the end.
@@ -1628,7 +1747,7 @@ local function SpeakInForm(emoteName)
         return false
     end
     local voiceKey = GetVoiceKeyForUnit("player")
-    local line = AnimalLine(emoteName, form, voiceKey)
+    local line = AnimalLine(emoteName, form, voiceKey, GetTargetName())
     if not line then
         return false
     end
@@ -1640,8 +1759,10 @@ end
 -- Slash commands are checked before built-in emote tokens, so this replaces
 -- /roar. In bear, cat, spirit wolf, aquatic, moonkin, or travel form the normal
 -- roar sentence is not sent. The form line is the only signal other users get.
+-- Text typed after an emote is passed on, as the game's own commands do.
 SLASH_ROARFOREVERROAR1 = "/roar"
-SlashCmdList.ROARFOREVERROAR = function()
+SLASH_ROARFOREVERROAR2 = "/rawr"
+SlashCmdList.ROARFOREVERROAR = function(msg)
     if IsAddonSuppressed() then
         SetOwnedSlashesReleased(true)
         return
@@ -1650,28 +1771,28 @@ SlashCmdList.ROARFOREVERROAR = function()
     local form = GetPlayerFormRoar()
     if not form or not AddonOperational() or not EmoteEnabled(form) then
         if DoEmote then
-            DoEmote("ROAR")
+            DoEmote("ROAR", msg)
         end
         return
     end
 
     PlayLocalFormRoar(form)
-    AnnounceCustomLineFromInput(form, FormSpeechLine(form, RaceFromVoiceKey(GetVoiceKeyForUnit("player"))))
+    AnnounceCustomLineFromInput(form, FormSpeechLine(form, RaceFromVoiceKey(GetVoiceKeyForUnit("player")), GetTargetName()))
 end
 
 -- Slash commands are checked before built-in emote tokens, so this replaces
 -- the silent game /train and still plays the choo-choo through DoEmote.
 SLASH_ROARFOREVERTRAIN1 = "/train"
-SlashCmdList.ROARFOREVERTRAIN = function()
+SlashCmdList.ROARFOREVERTRAIN = function(msg)
     if IsAddonSuppressed() then
         SetOwnedSlashesReleased(true)
         return
     end
     if DoEmote then
-        DoEmote("TRAIN")
+        DoEmote("TRAIN", msg)
     end
 
-    AnnounceCustomLineFromInput("train", TRAIN_LINE)
+    AnnounceCustomLineFromInput("train", TrainLine())
 end
 
 SLASH_ROARFOREVERFTH1 = "/forthehorde"
@@ -1744,7 +1865,7 @@ for _, entry in ipairs(animalSlashes) do
     for commandIndex, command in ipairs(entry.commands) do
         _G["SLASH_" .. key .. commandIndex] = command
     end
-    SlashCmdList[key] = function()
+    SlashCmdList[key] = function(msg)
         if IsAddonSuppressed() then
             SetOwnedSlashesReleased(true)
             return
@@ -1753,7 +1874,7 @@ for _, entry in ipairs(animalSlashes) do
             return
         end
         if DoEmote then
-            DoEmote(token)
+            DoEmote(token, msg)
         end
     end
 end
@@ -1764,7 +1885,7 @@ if hooksecurefunc and DoEmote then
             return
         end
         if IsTrainToken(emote) then
-            AnnounceCustomLineFromInput("train", TRAIN_LINE)
+            AnnounceCustomLineFromInput("train", TrainLine())
             return
         end
         if type(emote) ~= "string" then return end

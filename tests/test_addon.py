@@ -21,7 +21,7 @@ def boot(locale='enUS', saved=None):
             return false
         end
         units={player={name='Tester',realm='Home',guid='Player-self'},
-            target={name='Other',realm='Away',guid='Player-other'}}
+            mouseover={name='Other',realm='Away',guid='Player-other'}}
         function GetLocale() return testLocale end
         local noop=function() end
         local methods={}
@@ -115,8 +115,8 @@ def boot(locale='enUS', saved=None):
             end,
         }
         doEmoteCallsHook=true; doEmoteCalls={}
-        function DoEmote(token)
-            doEmoteCalls[#doEmoteCalls+1]=token
+        function DoEmote(token, msg)
+            doEmoteCalls[#doEmoteCalls+1]=token; lastEmoteMsg=msg
             if doEmoteCallsHook and emoteHook then emoteHook(token) end
         end
         function hooksecurefunc(_,fn) emoteHook=fn end
@@ -262,7 +262,7 @@ SlashCmdList.ROARFOREVERTRAIN(); assert(#sent==1)
 RF.SettingsDB().emotes.train=true
 grouped=true; units.party1={name='Friend',realm='Home',guid='Player-friend'}
 now=105; event('CHAT_MSG_TEXT_EMOTE','Friend cheers!','Friend','Player-friend'); assert(#sounds==6)
-units.target={name='Friend',realm='Away',guid='Player-stranger'}
+units.mouseover={name='Friend',realm='Away',guid='Player-stranger'}
 now=106; event('CHAT_MSG_TEXT_EMOTE','Friend cheers!','Friend','Player-stranger'); assert(#sounds==7)
 -- Self/group roar still plays for races without a client roar.
 now=107; event('CHAT_MSG_TEXT_EMOTE','You roar with bestial vigor. So fierce!','Tester','Player-self'); assert(#sounds==8)
@@ -444,7 +444,7 @@ assert(#sounds==roarSounds+1 and sounds[#sounds]==544959)
 now=157.5
 event('CHAT_MSG_EMOTE','roars like a bear.','Tester','Player-self'); assert(#sounds==roarSounds+1)
 event('CHAT_MSG_EMOTE','Friend roars like a bear.','Friend','Player-friend'); assert(#sounds==roarSounds+2)
-units.target={name='Stranger',realm='Away',guid='Player-stranger'}
+units.mouseover={name='Stranger',realm='Away',guid='Player-stranger'}
 event('CHAT_MSG_EMOTE','Stranger roars like a bear.','Stranger','Player-stranger'); assert(#sounds==roarSounds+3 and sounds[#sounds]==544959)
 
 playerAuras.player={768}
@@ -649,7 +649,7 @@ local lines={
     rofl='rolls on the floor laughing.', gloat="gloats over everyone's misfortune.",
 }
 grouped=true; units.party1={name='Friend',realm='Home',guid='Player-friend'}
-units.target={name='Stranger',realm='Away',guid='Player-stranger'}
+units.mouseover={name='Stranger',realm='Away',guid='Player-stranger'}
 for emote,line in pairs(lines) do
     assert(RF.EmoteEnabled(emote))
     local before=#sounds
@@ -687,6 +687,60 @@ playerAuras.player=nil
 for locale in ('esES',):
     lua,ns=boot(locale)
     assert lua.globals().DetectEmote('Alice se golpea la barriga y se ríe.','CHAT_MSG_TEXT_EMOTE','Alice') is None
+
+# Targets: every custom line can name the current target, and other users read it.
+lua,ns=boot()
+lua.execute("""
+assert(SLASH_ROARFOREVERROAR2=='/rawr')
+local function last() return sent[#sent].text end
+local function heard(line, emote)
+    assert(DetectEmote(line,'CHAT_MSG_EMOTE','Some One')==emote, line)
+    assert(DetectEmote('Some One '..line,'CHAT_MSG_EMOTE','Some One')==emote, line)
+end
+units.target={name="Kel'Thuzad Frost-Born",guid='Creature-1'}
+local forms={[5487]='bearroar',[768]='catroar',[2645]='wolfroar',[1066]='aquaticroar',[24858]='moonkinroar',[783]='travelroar'}
+for _,race in ipairs({'Gnome','Skyborne'}) do
+    guidRace['Player-self']=race
+    for spell,form in pairs(forms) do
+        playerAuras.player={spell}
+        for key,handler in pairs(SlashCmdList) do
+            if key~='ROARFOREVER' and key~='ROARFOREVERTRAIN' then
+                now=now+2; local n,d=#sent,#doEmoteCalls; handler('')
+                assert(#sent==n+1 and #doEmoteCalls==d, key)
+                assert(last():find(units.target.name,1,true), last())
+                heard(last(), form)
+            end
+        end
+    end
+end
+guidRace['Player-self']='Gnome'
+playerAuras.player={5487}; now=now+2; units.target.name='Hogger'
+SlashCmdList.ROARFOREVERROAR(''); assert(last()=='roars at Hogger like a bear.')
+now=now+2; SlashCmdList.ROARFOREVERJOKE('')
+assert(last()=='tells Hogger a joke like a bear, but nobody understands a word.')
+playerAuras.player=nil; now=now+2
+SlashCmdList.ROARFOREVERTRAIN(''); assert(last()=='blows a train whistle at Hogger. Choo choo!'); heard(last(),'train')
+for faction,key in pairs({Horde='FTH',Alliance='FTA'}) do
+    playerFaction=faction; now=now+2; SlashCmdList['ROARFOREVER'..key]('')
+    assert(last()=='cheers for the '..faction..' at Hogger! For the '..faction..'!')
+    heard(last(), 'forthe'..faction:lower())
+end
+-- No target, yourself, a secret name, or an unreadable name: the plain line.
+playerAuras.player={5487}
+secretValues['Hidden']=true
+for _,target in ipairs({false, units.player, {name='Hidden',guid='Creature-2'}, {name='a|b',guid='Creature-3'}}) do
+    units.target=target or nil; now=now+2
+    SlashCmdList.ROARFOREVERROAR(''); assert(last()=='roars like a bear.')
+end
+-- Prose is not a target name.
+assert(DetectEmote('roars at the moon like a bear.','CHAT_MSG_EMOTE','Other')==nil)
+assert(DetectEmote('roars at  like a bear.','CHAT_MSG_EMOTE','Other')==nil)
+-- Out of form, a typed name reaches the game.
+playerAuras.player=nil
+for _,key in ipairs({'ROAR','TRAIN','CHEER'}) do
+    SlashCmdList['ROARFOREVER'..key]('Bob'); assert(lastEmoteMsg=='Bob' and doEmoteCalls[#doEmoteCalls]==key)
+end
+""")
 
 # Minimap button: the addon's own button when no LibDBIcon is loaded.
 lua,ns=boot()
@@ -762,4 +816,4 @@ launcher.OnClick(); assert(RoarForeverOptions:IsShown())
 RF.SetMinimapButtonShown(false)
 assert(iconCalls[2][1]=='Hide' and RoarForeverDB.minimap.hide==true)
 ''')
-print(f'PASS: {count} translated templates; 7 locales; UI/settings/previews; native group exclusions; group roar and faction cries; protected faction-slash isolation; battleground hard-disable; legacy packet timing/echo immunity; speaker exclusivity; bounded/idle cache cleanup; secret identity guards; detection regressions; laugh family for everyone; minimap button, LibDBIcon and compartment.')
+print(f'PASS: {count} translated templates; 7 locales; UI/settings/previews; native group exclusions; group roar and faction cries; protected faction-slash isolation; battleground hard-disable; legacy packet timing/echo immunity; speaker exclusivity; bounded/idle cache cleanup; secret identity guards; detection regressions; laugh family for everyone; targeted lines and /rawr; minimap button, LibDBIcon and compartment.')
