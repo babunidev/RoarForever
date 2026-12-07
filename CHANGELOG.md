@@ -2,7 +2,7 @@
 
 Release notes for the standalone player voice-emote sound addon.
 
-## Unreleased
+## 0.6.12-beta — 2026-12-07
 
 - `/rawr` does the same as `/roar`, including the animal roar in a form.
 - With a target, the form lines, `/train`, and the faction cries name it: `roars at Hogger like a bear.`, `tells Hogger a joke like a bear, but nobody understands a word.`, `blows a train whistle at Hogger. Choo choo!` Without a target, with yourself targeted, or when the game hides the target's name, the lines stay as they were.

@@ -196,3 +196,11 @@ To make the reuse terms explicit, I approved MIT for original addon code, exclud
 **Reasoning:** the chat text stays the same, so older versions still play the animal for plain lines. Ten-second steps, Claude Code's suggestion, make a mismatch between listeners less likely than one-second steps. Within a step the same speaker repeats the same joke.
 
 **Verification boundary:** mocked tests only. How closely `GetServerTime()` agrees between Forever clients has not been measured.
+
+## 7 December 2026 — publish 0.6.12-beta
+
+**Decision:** tag `v0.6.12-beta` and publish it without a live check first. The GitHub release notes are the player-facing 0.6.12 section of `CHANGELOG.md`. The install archive contains the same five files as 0.6.11-beta.
+
+**Reasoning:** the same-kind voices and shared jokes need several druids to test, and I accepted that risk for a beta.
+
+**Verification boundary:** the automated suite must pass on the tagged commit. CurseForge processing, the downloadable archive, and everything in the live client remain later checks.

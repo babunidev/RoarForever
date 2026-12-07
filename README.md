@@ -2,7 +2,7 @@
 
 Roar Forever restores missing character voice sounds when players use emotes in **World of Warcraft Forever**. It uses voice files already present in the game client—no additional voice pack is required.
 
-**Creative direction:** Babuni · **Current build:** 0.6.11-beta · **Target:** Forever 1.60.1, Interface `16001` · **Settings:** account-wide `RoarForeverDB`
+**Creative direction:** Babuni · **Current build:** 0.6.12-beta · **Target:** Forever 1.60.1, Interface `16001` · **Settings:** account-wide `RoarForeverDB`
 
 ## What you hear
 
@@ -14,7 +14,7 @@ The addon listens for supported emotes and plays the corresponding character voi
 
 While you are in one of those forms, the other voiced emotes the addon understands do the same kind of thing. `/joke` in bear form says `tells a joke like a bear, but nobody understands a word.` and plays the bear. A Skyborne joke in bear form names the ursera. `/train` stays a train whistle. Out of form, those emotes stay with the game.
 
-On `main`, not yet released: `/rawr` works like `/roar`, and the addon's own lines name your target, as in `roars at Hogger like a bear.` or `blows a train whistle at Hogger. Choo choo!` In a form, a target of the same kind understands you: `tells Bob a joke like a bear, and Bob understands every word.` If you are the same kind of animal as a shapeshifted player, you hear their real voice, jokes included. Other players need the same version to hear a line that names a target. `/follow` is the game's own command again.
+`/rawr` works like `/roar`, and the addon's own lines name your target, as in `roars at Hogger like a bear.` or `blows a train whistle at Hogger. Choo choo!` In a form, a target of the same kind understands you: `tells Bob a joke like a bear, and Bob understands every word.` If you are the same kind of animal as a shapeshifted player, you hear their real voice, jokes included. Other players need the same version to hear a line that names a target. `/follow` is the game's own command again.
 
 `/hello`, `/hi`, `/bye`, `/goodbye`, and `/farewell` play for nearby players who are not in your group. `/greet` and `/wave` have no voice files in this client, so they stay silent. Most other standard emotes follow that same nearby-player rule. Your own ordinary emotes, and those of your group, stay with the game unless you are shapeshifted and typed the emote.
 
@@ -52,7 +52,7 @@ Click the Roar Forever banner on the minimap, or type `/rf` or `/rf config`, to 
 
 ## Version and verification
 
-**0.6.11-beta** is the current release. `/giggle`, `/chuckle`, `/cackle`, `/guffaw`, `/rofl`, and `/gloat` play the laugh, and a minimap button opens the options. **0.6.10-beta**: shapeshifted voice emotes speak as the animal, and Skyborne form lines name the ursera, prideclaw, and galestrider. **0.6.9-beta** leaves emotes to the game in dungeons, battlegrounds, and arenas. **0.6.8-beta** adds hello, bye, and form roars. **0.6.7-beta** restores Sky Elf `/roar` for you and for other players. **0.6.6-beta** is the tagged battleground release on commit `01d0059485dc62e81e8600de740631e65edd7188`.
+**0.6.12-beta** is the current release. The addon's own lines name your target, animals of the same kind understand each other, and `/follow` is the game's again. These changes were released before a live check. **0.6.11-beta**: `/giggle`, `/chuckle`, `/cackle`, `/guffaw`, `/rofl`, and `/gloat` play the laugh, and a minimap button opens the options. **0.6.10-beta**: shapeshifted voice emotes speak as the animal, and Skyborne form lines name the ursera, prideclaw, and galestrider. **0.6.9-beta** leaves emotes to the game in dungeons, battlegrounds, and arenas. **0.6.8-beta** adds hello, bye, and form roars. **0.6.7-beta** restores Sky Elf `/roar` for you and for other players. **0.6.6-beta** is the tagged battleground release on commit `01d0059485dc62e81e8600de740631e65edd7188`.
 
 A battleground safeguard was tested live: Roar Forever disables itself in battleground instances to avoid protected-action failures and resumes outside them. This result does not mean that every sound, race, language or instance has been fully tested. A live listen with two Sky Elf characters is still pending.
 

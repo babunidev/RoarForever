@@ -191,3 +191,7 @@ The same pass fixed two things Claude Code had found while adding `/rawr`. The a
 If a bear tells a joke and I am a bear, then I should be the one who understands it, in the night elf's own voice. Everyone else hears a bear.
 
 That raised the question of which joke. Claude Code (Claude Opus 5.5) proposed numbering the jokes in the chat line. Keeping the text unchanged mattered more to me, and all players already share the server time, so the clock can choose the joke for everyone. Claude Code suggested ten-second steps instead of one, to absorb chat delay and clock differences, then wrote the code and tests. The simulated suite passes. Nothing has been heard live yet.
+
+## 7 December 2026 — releasing 0.6.12-beta
+
+Testing the bear jokes properly takes several druids, so I decided to release and chance it. There was no live check first. The annotated tag is `v0.6.12-beta`, and the public notes are the player section of the changelog. Claude Code (Claude Opus 5.5) prepared the tag, the GitHub release, and the install archive. CurseForge still has to finish processing the tag before the download can be checked.

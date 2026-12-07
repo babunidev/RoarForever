@@ -4,9 +4,9 @@
 
 ## Current state
 
-**0.6.11-beta** is the current release. Giggle, chuckle, cackle, guffaw, rofl, and gloat play the laugh for everyone, and a minimap button opens the options. The install package is the four runtime files plus `Media/RoarForever.tga`.
+**0.6.12-beta** is the current release. `/rawr` works like `/roar`, and form lines, `/train`, and the faction cries name the current target. Targets of the same animal kind understand the speaker, `/follow` is the game's again, and five more emote names speak in a form. Same-kind listeners hear the speaker's real voice, and the server clock picks jokes and flirts. It was released before a live check; the checklist below still applies.
 
-**Unreleased on `main`:** `/rawr` works like `/roar`, and form lines, `/train`, and the faction cries name the current target. Targets of the same animal kind understand the speaker, `/follow` is the game's again, and five more emote names speak in a form. All of it waits for a live check before release.
+**0.6.11-beta**: giggle, chuckle, cackle, guffaw, rofl, and gloat play the laugh for everyone, and a minimap button opens the options. The install package is the four runtime files plus `Media/RoarForever.tga`.
 
 **0.6.10-beta**: shapeshifted voiced emotes speak as the animal. Skyborne bear, cat, and travel use the ursera, prideclaw, and galestrider cries, and those three rows can be switched off.
 
