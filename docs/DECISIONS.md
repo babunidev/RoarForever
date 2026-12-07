@@ -188,3 +188,11 @@ To make the reuse terms explicit, I approved MIT for original addon code, exclud
 **Reasoning:** it ships in the same release as the targeted lines, so players update once. A cheetah counts as a cat because the game puts cheetahs in the Cat family. `/follow` is a system command, not an emote name, in Forever 1.60.1.71309.
 
 **Verification boundary:** mocked tests only. Live target buffs, `UnitCreatureFamily`, and `/follow` still need a check in game.
+
+## 7 December 2026 — real voices between animals, chosen by the server clock
+
+**Decision:** a listener in the same kind of form hears the speaker's own voice. Jokes and flirts played from chat are chosen by server time. Both ideas are mine. Numbered joke lines, proposed by Claude Code (Claude Opus 5.5), were not chosen.
+
+**Reasoning:** the chat text stays the same, so older versions still play the animal for plain lines. Ten-second steps, Claude Code's suggestion, make a mismatch between listeners less likely than one-second steps. Within a step the same speaker repeats the same joke.
+
+**Verification boundary:** mocked tests only. How closely `GetServerTime()` agrees between Forever clients has not been measured.

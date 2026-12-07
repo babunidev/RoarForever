@@ -31,6 +31,7 @@ On Forever 1.60.1.71037 those voices come from the Skyborne form models. The gal
 - [ ] The minimap button shows the banner, opens the options, moves, hides, and stays where it was after `/reload`. Check it with a minimap button collector, and the compartment entry.
 - [ ] `/rawr` in and out of a form. Form lines, `/train`, and a faction cry with a player (full two-part name), a creature, yourself, and nothing targeted; a second addon user hears the targeted lines.
 - [ ] In bear form, `/joke` at a bear-form druid, a wild bear, a hunter's bear, and a wolf. `/follow` follows the target again, in the world and after leaving a dungeon.
+- [ ] Two bears hear a third bear's `/joke` in that player's voice, and the same joke; a player out of form hears the bear. Compare `GetServerTime()` between two clients.
 - [ ] Train remains native for self/group; nearby outsiders restore its announcement once.
 - [ ] Faction cries play once from slash and direct DoEmote macro, including own echoed chat; group listeners hear one voice.
 - [x] Battleground: live testing after the hard-disable produced no addon errors or protected-action reports.

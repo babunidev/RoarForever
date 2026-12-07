@@ -543,6 +543,7 @@ assert(sent[#sent].text=='tells a joke like an ursera, but nobody understands a 
 assert(#sounds==roarSounds+1 and sounds[#sounds]==8207931)
 now=181
 event('CHAT_MSG_EMOTE', sent[#sent].text, 'Tester', 'Player-self'); assert(#sounds==roarSounds+1)
+playerAuras.player=nil -- out of form, a listener hears the animal
 event('CHAT_MSG_EMOTE', 'Friend '..sent[#sent].text, 'Friend', 'Player-friend')
 assert(#sounds==roarSounds+2 and sounds[#sounds]==8207931)
 
@@ -680,9 +681,9 @@ playerAuras.player={5487}; now=now+1
 local sentBefore=#sent
 SlashCmdList.ROARFOREVERROFL()
 assert(#sent==sentBefore+1 and sent[#sent].text=='rolls on the floor laughing like a bear, but nobody understands a word.')
+playerAuras.player=nil
 now=now+1; event('CHAT_MSG_EMOTE','Stranger '..sent[#sent].text,'Stranger','Player-stranger')
 assert(sounds[#sounds]==8207931)
-playerAuras.player=nil
 ''')
 for locale in ('esES',):
     lua,ns=boot(locale)
@@ -791,6 +792,47 @@ for command,key in pairs({RAWR='ROAR',WOOT='CHEER',SILLY='JOKE',WEEP='CRY',SOB='
 end
 """)
 
+# A listener in the same kind of form hears the speaker's own voice, and the
+# server clock picks the same joke or flirt for every client.
+def listen(server_time, form='5487', line='tells a joke like a bear, but nobody understands a word.', race='NightElf', setup='', guid='Player-other'):
+    lua,ns=boot()
+    lua.execute(f"""
+    math.randomseed({listen.seed})
+    function GetServerTime() return {server_time} end
+    playerAuras.player={{{form}}}; guidRace['{guid}']='{race}'
+    {setup}
+    event('CHAT_MSG_EMOTE',[[{line}]],'Other','{guid}')
+    assert(#sounds==1)
+    """)
+    listen.seed+=1
+    return lua.globals().sounds[1]
+listen.seed=1
+lua,ns=boot()
+lua.execute('voices=upvalue(upvalue(PlayTextFallback,"PlayEmoteByKey"),"voiceSounds")')
+def voice(emote,key): return list(lua.globals().voices[emote][key].values())
+elf=voice('joke','NightElfFemale')
+BEAR,CAT=544959,545949
+assert len({listen(1000+i) for i in range(10)})==1 and listen(1000) in elf
+assert {listen(1000+10*i) for i in range(len(elf))}==set(elf)
+assert listen(1000)!=listen(1010)
+flirt='flirts with Bob like a bear, and Bob understands every word.'
+assert len({listen(1000+i,line=flirt) for i in range(10)})==1 and listen(1000,line=flirt) in voice('flirt','NightElfFemale')
+assert listen(1000,line='cheers at Hogger like a bear, but nobody understands a word.') in voice('cheer','NightElfFemale')
+# Everyone else hears the animal, and a roar is always a roar.
+assert listen(1000,form='')==BEAR and listen(1000,form='768')==BEAR
+assert listen(1000,line='roars like a bear.')==BEAR
+assert listen(1000,setup="RF.SettingsDB().emotes.joke=false")==BEAR
+assert listen(1000,setup="GetPlayerInfoByGUID=function() end",guid='Player-unknown')==BEAR
+assert listen(1000,line='moos like a bear, but nobody understands a word.')==BEAR  # no Night Elf moo
+assert listen(1000,form='',line='tells a joke like a cat, but nobody understands a word.')==CAT
+assert listen(1000,line='tells a joke like an ursera, but nobody understands a word.',race='Skyborne') in voice('joke','SkyborneFemale')
+# An ordinary joke from a nearby player follows the clock too.
+def nearby(t):
+    lua,ns=boot(); listen.seed+=1
+    lua.execute(f"math.randomseed({listen.seed}); function GetServerTime() return {t} end; event('CHAT_MSG_TEXT_EMOTE','Other tells a joke.','Other','Player-other'); assert(#sounds==1)")
+    return lua.globals().sounds[1]
+assert len({nearby(1000+i) for i in range(10)})==1
+
 # Minimap button: the addon's own button when no LibDBIcon is loaded.
 lua,ns=boot()
 lua.execute('''
@@ -865,4 +907,4 @@ launcher.OnClick(); assert(RoarForeverOptions:IsShown())
 RF.SetMinimapButtonShown(false)
 assert(iconCalls[2][1]=='Hide' and RoarForeverDB.minimap.hide==true)
 ''')
-print(f'PASS: {count} translated templates; 7 locales; UI/settings/previews; native group exclusions; group roar and faction cries; protected faction-slash isolation; battleground hard-disable; legacy packet timing/echo immunity; speaker exclusivity; bounded/idle cache cleanup; secret identity guards; detection regressions; laugh family for everyone; targeted lines and aliases; animals of one kind; minimap button, LibDBIcon and compartment.')
+print(f'PASS: {count} translated templates; 7 locales; UI/settings/previews; native group exclusions; group roar and faction cries; protected faction-slash isolation; battleground hard-disable; legacy packet timing/echo immunity; speaker exclusivity; bounded/idle cache cleanup; secret identity guards; detection regressions; laugh family for everyone; targeted lines and aliases; animals of one kind; understood voices and shared jokes; minimap button, LibDBIcon and compartment.')

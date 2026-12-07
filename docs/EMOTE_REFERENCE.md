@@ -49,6 +49,12 @@ Form roars, shapeshifted voice emotes, `/train`, and the faction cries name the 
 
 When a voiced emote is spoken in a form to a target of the same kind, the line ends `and Bob understands every word.` instead of `but nobody understands a word.` A player's form is read from the target's buffs, a creature's kind from `UnitCreatureFamily`. The kinds are bear, cat (cat form, non-Skyborne travel form, and the Cat family), wolf, strider (Skyborne travel form and the Tallstrider family), murloc, and moonkin. Murlocs and moonkin in the world have no family, so only shapeshifted players match those two. Secret or unavailable information gives the ordinary line. The form `/roar` line does not change.
 
+A listener in the same kind of form hears a received animal emote in the speaker's own voice, whoever the target is. The animal sound plays instead when the listener is not that kind, the emote's row is off, the speaker's race or sex is unavailable, or that voice has no recording. The speaker always hears their own animal sound. This also works for plain lines sent by 0.6.10-beta and 0.6.11-beta.
+
+### Shared jokes and flirts
+
+A joke or flirt played from received chat is chosen by `GetServerTime()` in ten-second steps plus an offset from the speaker's GUID. Every client should therefore pick the same recording, and each step moves to the next one. Two clients can differ when a line arrives right at a step change. Native jokes and flirts, previews, and `/rf test` are not affected.
+
 ### Chat-driven playback
 
 Received `CHAT_MSG_TEXT_EMOTE` and recognized custom `CHAT_MSG_EMOTE` lines are the sole remote sound triggers. The game controls delivery range; Roar Forever adds no distance calculation or attenuation. It neither sends nor receives addon packets, so old peers' SAY/PARTY/RAID copies cannot cause another sound. Hiding an emote in your chat-window settings is not an addon mute: receipt of the event is what matters.

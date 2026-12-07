@@ -14,7 +14,7 @@ The addon listens for supported emotes and plays the corresponding character voi
 
 While you are in one of those forms, the other voiced emotes the addon understands do the same kind of thing. `/joke` in bear form says `tells a joke like a bear, but nobody understands a word.` and plays the bear. A Skyborne joke in bear form names the ursera. `/train` stays a train whistle. Out of form, those emotes stay with the game.
 
-On `main`, not yet released: `/rawr` works like `/roar`, and the addon's own lines name your target, as in `roars at Hogger like a bear.` or `blows a train whistle at Hogger. Choo choo!` In a form, a target of the same kind understands you: `tells Bob a joke like a bear, and Bob understands every word.` Other players need the same version to hear a line that names a target. `/follow` is the game's own command again.
+On `main`, not yet released: `/rawr` works like `/roar`, and the addon's own lines name your target, as in `roars at Hogger like a bear.` or `blows a train whistle at Hogger. Choo choo!` In a form, a target of the same kind understands you: `tells Bob a joke like a bear, and Bob understands every word.` If you are the same kind of animal as a shapeshifted player, you hear their real voice, jokes included. Other players need the same version to hear a line that names a target. `/follow` is the game's own command again.
 
 `/hello`, `/hi`, `/bye`, `/goodbye`, and `/farewell` play for nearby players who are not in your group. `/greet` and `/wave` have no voice files in this client, so they stay silent. Most other standard emotes follow that same nearby-player rule. Your own ordinary emotes, and those of your group, stay with the game unless you are shapeshifted and typed the emote.
 

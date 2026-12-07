@@ -769,14 +769,34 @@ local function PlaySoundFileForSpeaker(speakerKey, fileDataID, source)
     return willPlay and true or false, handle
 end
 
-local function PlayEmoteByKey(emoteName, voiceKey, speakerKey, source)
+-- Jokes and flirts heard from chat follow the server clock, so everyone who
+-- plays the same speaker's line hears the same recording. A step is long
+-- enough to absorb chat delay and small clock differences between clients.
+-- Each step moves to the next recording; the GUID gives speakers their own start.
+local SHARED_PICK_SECONDS = 10
+local sharedPick = { joke = true, flirt = true }
+
+local function PickSound(emoteName, sounds, guid)
+    local serverTime = guid and sharedPick[emoteName] and GetServerTime and GetServerTime()
+    if not serverTime or IsSecretValue(serverTime) then
+        return sounds[math.random(#sounds)]
+    end
+    local offset = 0
+    for index = 1, #guid do
+        offset = (offset * 31 + guid:byte(index)) % 65521
+    end
+    return sounds[(math.floor(serverTime / SHARED_PICK_SECONDS) + offset) % #sounds + 1]
+end
+
+-- guid is passed only for sounds triggered by received chat.
+local function PlayEmoteByKey(emoteName, voiceKey, speakerKey, source, guid)
     local emoteMap = voiceSounds[emoteName]
     local sounds = emoteMap and emoteMap[voiceKey]
     if not sounds or #sounds == 0 then
         return false
     end
 
-    local fileDataID = sounds[math.random(#sounds)]
+    local fileDataID = PickSound(emoteName, sounds, guid)
     local willPlay = PlaySoundFileForSpeaker(speakerKey or "unknown", fileDataID, source)
     return willPlay, fileDataID
 end
@@ -1007,13 +1027,14 @@ local customLines = {}
 -- Targeted lines, split around the target's name. An understood line has the
 -- name twice, with middle between the two.
 local targetLines = {}
-local function AddCustomLine(line, emote, race)
+-- spoken is the voiced emote behind an animal line.
+local function AddCustomLine(line, emote, race, spoken)
     if line then
-        customLines[line] = { emote = emote, race = race }
+        customLines[line] = { emote = emote, race = race, spoken = spoken }
     end
 end
 
-local function AddTargetLine(template, emote, race)
+local function AddTargetLine(template, emote, race, spoken)
     local first, last = template:find("%s", 1, true)
     local prefix, middle, suffix = template:sub(1, first - 1), nil, template:sub(last + 1)
     first, last = suffix:find("%s", 1, true)
@@ -1026,6 +1047,7 @@ local function AddTargetLine(template, emote, race)
         suffix = suffix,
         emote = emote,
         race = race,
+        spoken = spoken,
     }
 end
 
@@ -1044,14 +1066,14 @@ for formName, line in pairs(formRoarLines) do
 end
 for emoteName in pairs(animalActions) do
     for formName in pairs(formCreature) do
-        AddCustomLine(AnimalLine(emoteName, formName, nil), formName, nil)
-        AddTargetLine(AnimalLine(emoteName, formName, nil, "%s"), formName, nil)
-        AddTargetLine(AnimalLine(emoteName, formName, nil, "%s", true), formName, nil)
+        AddCustomLine(AnimalLine(emoteName, formName, nil), formName, nil, emoteName)
+        AddTargetLine(AnimalLine(emoteName, formName, nil, "%s"), formName, nil, emoteName)
+        AddTargetLine(AnimalLine(emoteName, formName, nil, "%s", true), formName, nil, emoteName)
         for race in pairs(formCreature[formName]) do
             if race ~= "default" then
-                AddCustomLine(AnimalLine(emoteName, formName, race .. "Male"), formName, race)
-                AddTargetLine(AnimalLine(emoteName, formName, race .. "Male", "%s"), formName, race)
-                AddTargetLine(AnimalLine(emoteName, formName, race .. "Male", "%s", true), formName, race)
+                AddCustomLine(AnimalLine(emoteName, formName, race .. "Male"), formName, race, emoteName)
+                AddTargetLine(AnimalLine(emoteName, formName, race .. "Male", "%s"), formName, race, emoteName)
+                AddTargetLine(AnimalLine(emoteName, formName, race .. "Male", "%s", true), formName, race, emoteName)
             end
         end
     end
@@ -1112,7 +1134,7 @@ local function DetectEmote(text, event, sender)
         -- where the one free part is a target's name.
         local info = FindCustomLine(text, sender)
         if info then
-            return info.emote, info.race
+            return info.emote, info.race, info.spoken
         end
         return nil
     end
@@ -1358,7 +1380,109 @@ local function ShouldRestoreFromText(emoteName, sender, guid)
     return true
 end
 
-local function PlayTextEmote(emoteName, sender, guid, raceHint)
+-- Returns spellId, finished. finished is true when the aura index is past the end.
+local function ReadHelpfulSpellId(unit, index)
+    if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
+        local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, unit, index, "HELPFUL")
+        if not ok or type(aura) ~= "table" then
+            return nil, true
+        end
+        local spellId = aura.spellId
+        if IsSecretValue(spellId) then
+            return nil, false
+        end
+        return spellId, false
+    end
+
+    local reader = UnitAura or UnitBuff
+    if not reader then
+        return nil, true
+    end
+    local ok, name, _, _, _, _, _, _, _, _, spellId = pcall(reader, unit, index, "HELPFUL")
+    if not ok then
+        return nil, true
+    end
+    if IsSecretValue(name) or IsSecretValue(spellId) then
+        return nil, false
+    end
+    if not name and not spellId then
+        return nil, true
+    end
+    return spellId, false
+end
+
+local function GetFormRoar(unit)
+    for index = 1, 40 do
+        local spellId, finished = ReadHelpfulSpellId(unit, index)
+        if finished then
+            return nil
+        end
+        local form = spellId and formSpellToRoar[spellId]
+        if form then
+            return form
+        end
+    end
+    return nil
+end
+
+-- Which animals understand each other. A cheetah is a cat, and a Skyborne
+-- traveller is a galestrider, which is a strider.
+local formKind = {
+    bearroar = "bear",
+    catroar = "cat",
+    wolfroar = "wolf",
+    aquaticroar = "murloc",
+    moonkinroar = "moonkin",
+    travelroar = "cat",
+}
+-- CreatureFamily from Forever 1.60.1.71309, by ID and by name in enUS, deDE,
+-- frFR, esES, esMX, and ruRU. No family exists for murlocs or moonkin.
+local familyKind = {
+    [1] = "wolf", ["Wolf"] = "wolf", ["Loup"] = "wolf", ["Lobo"] = "wolf", ["Волк"] = "wolf",
+    [2] = "cat", ["Cat"] = "cat", ["Katze"] = "cat", ["Félin"] = "cat", ["Felino"] = "cat", ["Кошка"] = "cat",
+    [4] = "bear", ["Bear"] = "bear", ["Bär"] = "bear", ["Ours"] = "bear", ["Oso"] = "bear", ["Медведь"] = "bear",
+    [12] = "strider", ["Tallstrider"] = "strider", ["Weitschreiter"] = "strider", ["Haut-trotteur"] = "strider",
+    ["Zancudo"] = "strider", ["Zancaalta"] = "strider", ["Долгоног"] = "strider",
+}
+
+local function FormKind(formName, voiceKey)
+    if formName == "travelroar" then
+        local race = RaceFromVoiceKey(voiceKey)
+        if not race then
+            return nil
+        end
+        if race == "Skyborne" then
+            return "strider"
+        end
+    end
+    return formKind[formName]
+end
+
+-- A received animal emote is heard in the speaker's own voice by players in
+-- the same kind of form. Returns the voice key, or nil for the animal sound.
+local function UnderstoodVoice(spokenEmote, formName, voiceKey, raceHint)
+    if not spokenEmote or not voiceKey or not EmoteEnabled(spokenEmote) then
+        return nil
+    end
+    if raceHint and RaceFromVoiceKey(voiceKey) ~= raceHint then
+        return nil
+    end
+    local sounds = voiceSounds[spokenEmote] and voiceSounds[spokenEmote][voiceKey]
+    if not sounds or #sounds == 0 then
+        return nil
+    end
+    local ok, ownForm = pcall(GetFormRoar, "player")
+    if not ok or not ownForm then
+        return nil
+    end
+    local ownKind = FormKind(ownForm, GetVoiceKeyForUnit("player"))
+    if not ownKind or ownKind ~= FormKind(formName, voiceKey) then
+        return nil
+    end
+    return voiceKey
+end
+
+local function PlayTextEmote(emoteName, sender, guid, raceHint, spokenEmote)
     if not AddonOperational() or not EmoteEnabled(emoteName) then
         return
     end
@@ -1370,6 +1494,11 @@ local function PlayTextEmote(emoteName, sender, guid, raceHint)
     end
     if formRoarFile[emoteName] then
         local voiceKey = GetSenderVoiceKey(sender, guid)
+        local understoodVoice = UnderstoodVoice(spokenEmote, emoteName, voiceKey, raceHint)
+        if understoodVoice then
+            PlayEmoteByKey(spokenEmote, understoodVoice, SpeakerKey(sender, guid), "TEXT", SafeGUID(guid))
+            return
+        end
         if raceHint and RaceFromVoiceKey(voiceKey) ~= raceHint then
             voiceKey = raceHint .. "Male"
         end
@@ -1381,7 +1510,7 @@ local function PlayTextEmote(emoteName, sender, guid, raceHint)
     end
     local voiceKey = GetSenderVoiceKey(sender, guid)
     if voiceKey then
-        PlayEmoteByKey(emoteName, voiceKey, SpeakerKey(sender, guid), "TEXT")
+        PlayEmoteByKey(emoteName, voiceKey, SpeakerKey(sender, guid), "TEXT", SafeGUID(guid))
     end
 end
 
@@ -1397,12 +1526,12 @@ local function HandleChatEmote(event, text, sender, guid)
         return
     end
 
-    local emoteName, raceHint = DetectEmote(text, event, sender)
+    local emoteName, raceHint, spokenEmote = DetectEmote(text, event, sender)
     if not emoteName or not EmoteEnabled(emoteName) then
         return
     end
 
-    PlayTextEmote(emoteName, sender, guid, raceHint)
+    PlayTextEmote(emoteName, sender, guid, raceHint, spokenEmote)
 end
 
 local function StopAllRestoredSounds()
@@ -1701,84 +1830,6 @@ local function HandleFactionCry(emoteName, fromDoEmote)
     end
     local target = GetTargetName()
     AnnounceCustomLineFromInput(emoteName, target and info.targetLine:format(target) or info.line)
-end
-
--- Returns spellId, finished. finished is true when the aura index is past the end.
-local function ReadHelpfulSpellId(unit, index)
-    if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
-        local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, unit, index, "HELPFUL")
-        if not ok or type(aura) ~= "table" then
-            return nil, true
-        end
-        local spellId = aura.spellId
-        if IsSecretValue(spellId) then
-            return nil, false
-        end
-        return spellId, false
-    end
-
-    local reader = UnitAura or UnitBuff
-    if not reader then
-        return nil, true
-    end
-    local ok, name, _, _, _, _, _, _, _, _, spellId = pcall(reader, unit, index, "HELPFUL")
-    if not ok then
-        return nil, true
-    end
-    if IsSecretValue(name) or IsSecretValue(spellId) then
-        return nil, false
-    end
-    if not name and not spellId then
-        return nil, true
-    end
-    return spellId, false
-end
-
-local function GetFormRoar(unit)
-    for index = 1, 40 do
-        local spellId, finished = ReadHelpfulSpellId(unit, index)
-        if finished then
-            return nil
-        end
-        local form = spellId and formSpellToRoar[spellId]
-        if form then
-            return form
-        end
-    end
-    return nil
-end
-
--- Which animals understand each other. A cheetah is a cat, and a Skyborne
--- traveller is a galestrider, which is a strider.
-local formKind = {
-    bearroar = "bear",
-    catroar = "cat",
-    wolfroar = "wolf",
-    aquaticroar = "murloc",
-    moonkinroar = "moonkin",
-    travelroar = "cat",
-}
--- CreatureFamily from Forever 1.60.1.71309, by ID and by name in enUS, deDE,
--- frFR, esES, esMX, and ruRU. No family exists for murlocs or moonkin.
-local familyKind = {
-    [1] = "wolf", ["Wolf"] = "wolf", ["Loup"] = "wolf", ["Lobo"] = "wolf", ["Волк"] = "wolf",
-    [2] = "cat", ["Cat"] = "cat", ["Katze"] = "cat", ["Félin"] = "cat", ["Felino"] = "cat", ["Кошка"] = "cat",
-    [4] = "bear", ["Bear"] = "bear", ["Bär"] = "bear", ["Ours"] = "bear", ["Oso"] = "bear", ["Медведь"] = "bear",
-    [12] = "strider", ["Tallstrider"] = "strider", ["Weitschreiter"] = "strider", ["Haut-trotteur"] = "strider",
-    ["Zancudo"] = "strider", ["Zancaalta"] = "strider", ["Долгоног"] = "strider",
-}
-
-local function FormKind(formName, voiceKey)
-    if formName == "travelroar" then
-        local race = RaceFromVoiceKey(voiceKey)
-        if not race then
-            return nil
-        end
-        if race == "Skyborne" then
-            return "strider"
-        end
-    end
-    return formKind[formName]
 end
 
 local function ReadTargetKind()

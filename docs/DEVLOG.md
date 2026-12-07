@@ -185,3 +185,9 @@ Claude Code (Claude Opus 5.5) found `/rawr` among Forever 1.60.1.71309's own nam
 Once the lines had a target, the next question was whether the addon could tell that the target is a bear, or someone shapeshifted. Claude Code (Claude Opus 5.5) suggested the joke that came out of it: animals of the same kind understand each other, and everyone else still understands nothing. That was worth building.
 
 The same pass fixed two things Claude Code had found while adding `/rawr`. The addon had taken `/follow`, which is the game's command for following someone, and five other emote names skipped the animal version. Claude Code wrote the code and tests, and took the animal families from Forever 1.60.1.71309 in every supported language. The simulated suite passes. Reading another player's form and a creature's family has not been tried in the live client.
+
+## 7 December 2026 — hearing the joke
+
+If a bear tells a joke and I am a bear, then I should be the one who understands it, in the night elf's own voice. Everyone else hears a bear.
+
+That raised the question of which joke. Claude Code (Claude Opus 5.5) proposed numbering the jokes in the chat line. Keeping the text unchanged mattered more to me, and all players already share the server time, so the clock can choose the joke for everyone. Claude Code suggested ten-second steps instead of one, to absorb chat delay and clock differences, then wrote the code and tests. The simulated suite passes. Nothing has been heard live yet.
