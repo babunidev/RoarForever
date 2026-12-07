@@ -180,3 +180,11 @@ To make the reuse terms explicit, I approved MIT for original addon code, exclud
 **Reasoning:** the game's own emotes already aim at the target. Receivers used to accept only exact sentences, so detection now allows one free part, the name. Claude Code (Claude Opus 5.5) proposed and implemented the wording and the name rule: a name cannot start with a lowercase letter, which keeps most roleplay prose silent. A secret target name is skipped and the plain line is sent. The cost is that users of 0.6.11-beta and earlier do not hear targeted lines until they update.
 
 **Verification boundary:** the mocked suite sends every form line with a target and reads it back. No live check has been done, including how Forever returns a targeted player's two-part name.
+
+## 7 December 2026 — animals of the same kind understand each other
+
+**Decision:** a voiced emote spoken in a form to the same kind of animal ends with the target understanding every word. Claude Code (Claude Opus 5.5) proposed it and I approved it. `/follow` goes back to the game, and `/silly`, `/woot`, `/weep`, `/sob`, and `/cong` join the form emotes.
+
+**Reasoning:** it ships in the same release as the targeted lines, so players update once. A cheetah counts as a cat because the game puts cheetahs in the Cat family. `/follow` is a system command, not an emote name, in Forever 1.60.1.71309.
+
+**Verification boundary:** mocked tests only. Live target buffs, `UnitCreatureFamily`, and `/follow` still need a check in game.

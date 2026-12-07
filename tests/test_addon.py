@@ -742,6 +742,55 @@ for _,key in ipairs({'ROAR','TRAIN','CHEER'}) do
 end
 """)
 
+# Animals of the same kind understand each other.
+lua,ns=boot()
+lua.execute("""
+local families={}
+function UnitCreatureFamily(u) if u=='target' then return families[1],families[2] end end
+local function joke() now=now+2; SlashCmdList.ROARFOREVERJOKE(''); return sent[#sent].text end
+local function check(understood, why)
+    local line=joke()
+    assert((line:find('understands every word',1,true)~=nil)==understood, why..': '..line)
+    assert(DetectEmote(line,'CHAT_MSG_EMOTE','Other') and DetectEmote('Other '..line,'CHAT_MSG_EMOTE','Other'), line)
+end
+units.target={name='Bob Bearson',guid='Player-other'}
+-- player form, target form, target race, understood
+for _,c in ipairs({{5487,5487,'Gnome',true},{5487,9634,'Skyborne',true},{5487,768,'Gnome',false},{5487,nil,'Gnome',false},
+    {768,783,'Gnome',true},{768,783,'Skyborne',false},{783,768,'Gnome',true},{2645,2645,'Orc',true},
+    {1066,1066,'Gnome',true},{24858,24858,'Gnome',true},{24858,1066,'Gnome',false}}) do
+    playerAuras.player={c[1]}; playerAuras.target={c[2]}; guidRace['Player-other']=c[3]
+    check(c[4], c[1]..' to '..tostring(c[2])..' '..c[3])
+end
+playerAuras.player={5487}; playerAuras.target={9634}
+assert(joke()=='tells Bob Bearson a joke like a bear, and Bob Bearson understands every word.')
+-- Every voiced emote has an understood line that other users can read.
+for key,handler in pairs(SlashCmdList) do
+    if key~='ROARFOREVER' and key~='ROARFOREVERTRAIN' and key~='ROARFOREVERROAR' then
+        now=now+2; handler('')
+        assert(sent[#sent].text:find('and Bob Bearson understands every word.',1,true), key)
+        assert(DetectEmote(sent[#sent].text,'CHAT_MSG_EMOTE','Other')=='bearroar', key)
+    end
+end
+-- Two different names are prose, not an addon line.
+assert(DetectEmote('tells Bob a joke like a bear, and Rob understands every word.','CHAT_MSG_EMOTE','Other')==nil)
+-- Creatures: by localized name, or by family ID when the client gives one.
+playerAuras.target=nil; units.target={name='Old Grizzle',guid='Creature-1'}
+families={'Bear'}; check(true,'bear family')
+families={'Медведь'}; check(true,'Russian bear')
+families={'?',4}; check(true,'bear ID')
+families={'Wolf'}; check(false,'wolf family')
+secretValues['Bear']=true; families={'Bear'}; check(false,'secret family')
+UnitCreatureFamily=function() error('restricted') end; check(false,'failing lookup')
+families={'Tallstrider'}; UnitCreatureFamily=function() return families[1] end
+guidRace['Player-self']='Skyborne'; playerAuras.player={783}; check(true,'strider')
+-- The game keeps /follow. The other names speak in form too.
+event('PLAYER_ENTERING_WORLD')
+assert(hash_SlashCmdList['/FOLLOW']==nil and hash_SlashCmdList['/FOLLOWME']=='ROARFOREVERFOLLOW')
+for command,key in pairs({RAWR='ROAR',WOOT='CHEER',SILLY='JOKE',WEEP='CRY',SOB='CRY',CONG='CONGRATULATE'}) do
+    assert(hash_SlashCmdList['/'..command]=='ROARFOREVER'..key, command)
+end
+""")
+
 # Minimap button: the addon's own button when no LibDBIcon is loaded.
 lua,ns=boot()
 lua.execute('''
@@ -816,4 +865,4 @@ launcher.OnClick(); assert(RoarForeverOptions:IsShown())
 RF.SetMinimapButtonShown(false)
 assert(iconCalls[2][1]=='Hide' and RoarForeverDB.minimap.hide==true)
 ''')
-print(f'PASS: {count} translated templates; 7 locales; UI/settings/previews; native group exclusions; group roar and faction cries; protected faction-slash isolation; battleground hard-disable; legacy packet timing/echo immunity; speaker exclusivity; bounded/idle cache cleanup; secret identity guards; detection regressions; laugh family for everyone; targeted lines and /rawr; minimap button, LibDBIcon and compartment.')
+print(f'PASS: {count} translated templates; 7 locales; UI/settings/previews; native group exclusions; group roar and faction cries; protected faction-slash isolation; battleground hard-disable; legacy packet timing/echo immunity; speaker exclusivity; bounded/idle cache cleanup; secret identity guards; detection regressions; laugh family for everyone; targeted lines and aliases; animals of one kind; minimap button, LibDBIcon and compartment.')

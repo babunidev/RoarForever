@@ -911,7 +911,8 @@ local function FormSpeechLine(formName, race, target)
     return verb .. " " .. creature .. "."
 end
 
-local function AnimalLine(emoteName, formName, voiceKey, target)
+-- understood is for a target of the same kind, and needs a target.
+local function AnimalLine(emoteName, formName, voiceKey, target, understood)
     local action = animalActions[emoteName]
     if target and animalTargetActions[emoteName] then
         action = animalTargetActions[emoteName]:format(target)
@@ -922,6 +923,9 @@ local function AnimalLine(emoteName, formName, voiceKey, target)
     end
     local race = RaceFromVoiceKey(voiceKey)
     local creature = (race and creatures[race]) or creatures.default
+    if target and understood then
+        return action .. " like " .. creature .. ", and " .. target .. " understands every word."
+    end
     return action .. " like " .. creature .. ", but nobody understands a word."
 end
 
@@ -1000,7 +1004,8 @@ end
 -- Exact English lines. A racial line forces that race's creature file even
 -- when the sender's race cannot be resolved.
 local customLines = {}
--- Targeted lines, split around the target's name.
+-- Targeted lines, split around the target's name. An understood line has the
+-- name twice, with middle between the two.
 local targetLines = {}
 local function AddCustomLine(line, emote, race)
     if line then
@@ -1010,9 +1015,15 @@ end
 
 local function AddTargetLine(template, emote, race)
     local first, last = template:find("%s", 1, true)
+    local prefix, middle, suffix = template:sub(1, first - 1), nil, template:sub(last + 1)
+    first, last = suffix:find("%s", 1, true)
+    if first then
+        middle, suffix = suffix:sub(1, first - 1), suffix:sub(last + 1)
+    end
     targetLines[#targetLines + 1] = {
-        prefix = template:sub(1, first - 1),
-        suffix = template:sub(last + 1),
+        prefix = prefix,
+        middle = middle,
+        suffix = suffix,
         emote = emote,
         race = race,
     }
@@ -1035,10 +1046,12 @@ for emoteName in pairs(animalActions) do
     for formName in pairs(formCreature) do
         AddCustomLine(AnimalLine(emoteName, formName, nil), formName, nil)
         AddTargetLine(AnimalLine(emoteName, formName, nil, "%s"), formName, nil)
+        AddTargetLine(AnimalLine(emoteName, formName, nil, "%s", true), formName, nil)
         for race in pairs(formCreature[formName]) do
             if race ~= "default" then
                 AddCustomLine(AnimalLine(emoteName, formName, race .. "Male"), formName, race)
                 AddTargetLine(AnimalLine(emoteName, formName, race .. "Male", "%s"), formName, race)
+                AddTargetLine(AnimalLine(emoteName, formName, race .. "Male", "%s", true), formName, race)
             end
         end
     end
@@ -1055,9 +1068,18 @@ local function MatchCustomLine(text)
     end
     for _, entry in ipairs(targetLines) do
         local prefix, suffix = entry.prefix, entry.suffix
-        if #text > #prefix + #suffix and text:sub(1, #prefix) == prefix and text:sub(-#suffix) == suffix
-            and IsTargetName(text:sub(#prefix + 1, -#suffix - 1)) then
-            return entry
+        if #text > #prefix + #suffix and text:sub(1, #prefix) == prefix and text:sub(-#suffix) == suffix then
+            local name = text:sub(#prefix + 1, -#suffix - 1)
+            if entry.middle then
+                local whole = name
+                name = whole:sub(1, math.max(0, math.floor((#whole - #entry.middle) / 2)))
+                if whole ~= name .. entry.middle .. name then
+                    name = ""
+                end
+            end
+            if IsTargetName(name) then
+                return entry
+            end
         end
     end
     return nil
@@ -1712,9 +1734,9 @@ local function ReadHelpfulSpellId(unit, index)
     return spellId, false
 end
 
-local function GetPlayerFormRoar()
+local function GetFormRoar(unit)
     for index = 1, 40 do
-        local spellId, finished = ReadHelpfulSpellId("player", index)
+        local spellId, finished = ReadHelpfulSpellId(unit, index)
         if finished then
             return nil
         end
@@ -1724,6 +1746,62 @@ local function GetPlayerFormRoar()
         end
     end
     return nil
+end
+
+-- Which animals understand each other. A cheetah is a cat, and a Skyborne
+-- traveller is a galestrider, which is a strider.
+local formKind = {
+    bearroar = "bear",
+    catroar = "cat",
+    wolfroar = "wolf",
+    aquaticroar = "murloc",
+    moonkinroar = "moonkin",
+    travelroar = "cat",
+}
+-- CreatureFamily from Forever 1.60.1.71309, by ID and by name in enUS, deDE,
+-- frFR, esES, esMX, and ruRU. No family exists for murlocs or moonkin.
+local familyKind = {
+    [1] = "wolf", ["Wolf"] = "wolf", ["Loup"] = "wolf", ["Lobo"] = "wolf", ["Волк"] = "wolf",
+    [2] = "cat", ["Cat"] = "cat", ["Katze"] = "cat", ["Félin"] = "cat", ["Felino"] = "cat", ["Кошка"] = "cat",
+    [4] = "bear", ["Bear"] = "bear", ["Bär"] = "bear", ["Ours"] = "bear", ["Oso"] = "bear", ["Медведь"] = "bear",
+    [12] = "strider", ["Tallstrider"] = "strider", ["Weitschreiter"] = "strider", ["Haut-trotteur"] = "strider",
+    ["Zancudo"] = "strider", ["Zancaalta"] = "strider", ["Долгоног"] = "strider",
+}
+
+local function FormKind(formName, voiceKey)
+    if formName == "travelroar" then
+        local race = RaceFromVoiceKey(voiceKey)
+        if not race then
+            return nil
+        end
+        if race == "Skyborne" then
+            return "strider"
+        end
+    end
+    return formKind[formName]
+end
+
+local function ReadTargetKind()
+    local form = GetFormRoar("target")
+    if form then
+        return FormKind(form, GetVoiceKeyForUnit("target"))
+    end
+    if not UnitCreatureFamily then
+        return nil
+    end
+    local family, familyID = UnitCreatureFamily("target")
+    if not IsSecretValue(familyID) and type(familyID) == "number" then
+        return familyKind[familyID]
+    end
+    family = PlainString(family)
+    return family and familyKind[family]
+end
+
+-- True when the target is the same kind of animal as the player's form. Any
+-- secret or failing lookup counts as no, and the ordinary line is sent.
+local function TargetUnderstands(formName, voiceKey)
+    local ok, kind = pcall(ReadTargetKind)
+    return ok and kind ~= nil and kind == FormKind(formName, voiceKey)
 end
 
 local function PlayLocalFormRoar(emoteName)
@@ -1742,12 +1820,13 @@ end
 -- While a known form is active, a voiced slash speaks as that animal instead
 -- of calling DoEmote. A disabled form row or emote row leaves the emote alone.
 local function SpeakInForm(emoteName)
-    local form = GetPlayerFormRoar()
+    local form = GetFormRoar("player")
     if not form or not AddonOperational() or not EmoteEnabled(form) or not EmoteEnabled(emoteName) then
         return false
     end
     local voiceKey = GetVoiceKeyForUnit("player")
-    local line = AnimalLine(emoteName, form, voiceKey, GetTargetName())
+    local target = GetTargetName()
+    local line = AnimalLine(emoteName, form, voiceKey, target, target and TargetUnderstands(form, voiceKey))
     if not line then
         return false
     end
@@ -1768,7 +1847,7 @@ SlashCmdList.ROARFOREVERROAR = function(msg)
         return
     end
 
-    local form = GetPlayerFormRoar()
+    local form = GetFormRoar("player")
     if not form or not AddonOperational() or not EmoteEnabled(form) then
         if DoEmote then
             DoEmote("ROAR", msg)
@@ -1827,8 +1906,9 @@ end
 
 -- Out of form these call the native token. In a dungeon, battleground, or
 -- arena they are given back to the game with the other owned slashes.
+-- /follow is not here: it is the game's command for following a player.
 local animalSlashes = {
-    { emote = "cheer", token = "CHEER", commands = { "/cheer" } },
+    { emote = "cheer", token = "CHEER", commands = { "/cheer", "/woot" } },
     { emote = "laugh", token = "LAUGH", commands = { "/laugh", "/lol" } },
     { emote = "giggle", token = "GIGGLE", commands = { "/giggle" } },
     { emote = "chuckle", token = "CHUCKLE", commands = { "/chuckle" } },
@@ -1836,7 +1916,7 @@ local animalSlashes = {
     { emote = "guffaw", token = "GUFFAW", commands = { "/guffaw" } },
     { emote = "rofl", token = "ROFL", commands = { "/rofl" } },
     { emote = "gloat", token = "GLOAT", commands = { "/gloat" } },
-    { emote = "joke", token = "JOKE", commands = { "/joke" } },
+    { emote = "joke", token = "JOKE", commands = { "/joke", "/silly" } },
     { emote = "moo", token = "MOO", commands = { "/moo" } },
     { emote = "flee", token = "FLEE", commands = { "/flee" } },
     { emote = "flee", token = "RETREAT", commands = { "/retreat" } },
@@ -1852,9 +1932,9 @@ local animalSlashes = {
     { emote = "oom", token = "OOM", commands = { "/oom" } },
     { emote = "sigh", token = "SIGH", commands = { "/sigh" } },
     { emote = "charge", token = "CHARGE", commands = { "/charge" } },
-    { emote = "cry", token = "CRY", commands = { "/cry" } },
-    { emote = "congrats", token = "CONGRATULATE", commands = { "/congrats", "/congratulate", "/grats" } },
-    { emote = "followme", token = "FOLLOW", commands = { "/follow", "/followme" } },
+    { emote = "cry", token = "CRY", commands = { "/cry", "/weep", "/sob" } },
+    { emote = "congrats", token = "CONGRATULATE", commands = { "/congrats", "/congratulate", "/grats", "/cong" } },
+    { emote = "followme", token = "FOLLOW", commands = { "/followme" } },
     { emote = "whistle", token = "WHISTLE", commands = { "/whistle" } },
 }
 for _, entry in ipairs(animalSlashes) do

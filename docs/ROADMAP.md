@@ -6,7 +6,7 @@
 
 **0.6.11-beta** is the current release. Giggle, chuckle, cackle, guffaw, rofl, and gloat play the laugh for everyone, and a minimap button opens the options. The install package is the four runtime files plus `Media/RoarForever.tga`.
 
-**Unreleased on `main`:** `/rawr` works like `/roar`, and form lines, `/train`, and the faction cries name the current target. Both wait for a live check before release.
+**Unreleased on `main`:** `/rawr` works like `/roar`, and form lines, `/train`, and the faction cries name the current target. Targets of the same animal kind understand the speaker, `/follow` is the game's again, and five more emote names speak in a form. All of it waits for a live check before release.
 
 **0.6.10-beta**: shapeshifted voiced emotes speak as the animal. Skyborne bear, cat, and travel use the ursera, prideclaw, and galestrider cries, and those three rows can be switched off.
 
@@ -30,6 +30,7 @@ On Forever 1.60.1.71037 those voices come from the Skyborne form models. The gal
 - [ ] Giggle, chuckle, cackle, guffaw, rofl, and gloat play one laugh for self, group, and nearby players. A Skyborne giggle in a group should be checked for a doubled laugh.
 - [ ] The minimap button shows the banner, opens the options, moves, hides, and stays where it was after `/reload`. Check it with a minimap button collector, and the compartment entry.
 - [ ] `/rawr` in and out of a form. Form lines, `/train`, and a faction cry with a player (full two-part name), a creature, yourself, and nothing targeted; a second addon user hears the targeted lines.
+- [ ] In bear form, `/joke` at a bear-form druid, a wild bear, a hunter's bear, and a wolf. `/follow` follows the target again, in the world and after leaving a dungeon.
 - [ ] Train remains native for self/group; nearby outsiders restore its announcement once.
 - [ ] Faction cries play once from slash and direct DoEmote macro, including own echoed chat; group listeners hear one voice.
 - [x] Battleground: live testing after the hard-disable produced no addon errors or protected-action reports.

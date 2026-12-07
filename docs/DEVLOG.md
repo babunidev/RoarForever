@@ -179,3 +179,9 @@ I tried the build in game, it looked good, and I asked for the release. The anno
 A player's feedback pointed out two things that should have been there already. Typing `/rawr` ought to give the proper roar, and the custom emotes ignored the target. Game emotes aim at whoever you have targeted, so every emote the addon changes should do that too. That was an oversight.
 
 Claude Code (Claude Opus 5.5) found `/rawr` among Forever 1.60.1.71309's own names for roar and added it, wrote the targeted wording for each line, changed detection so other addon users recognize a line with a name in it, and extended the tests. The simulated suite passes. This build is installed locally for a live test. It is not released.
+
+## 7 December 2026 — bears understand bears
+
+Once the lines had a target, the next question was whether the addon could tell that the target is a bear, or someone shapeshifted. Claude Code (Claude Opus 5.5) suggested the joke that came out of it: animals of the same kind understand each other, and everyone else still understands nothing. That was worth building.
+
+The same pass fixed two things Claude Code had found while adding `/rawr`. The addon had taken `/follow`, which is the game's command for following someone, and five other emote names skipped the animal version. Claude Code wrote the code and tests, and took the animal families from Forever 1.60.1.71309 in every supported language. The simulated suite passes. Reading another player's form and a creature's family has not been tried in the live client.

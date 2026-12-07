@@ -6,7 +6,10 @@ Release notes for the standalone player voice-emote sound addon.
 
 - `/rawr` does the same as `/roar`, including the animal roar in a form.
 - With a target, the form lines, `/train`, and the faction cries name it: `roars at Hogger like a bear.`, `tells Hogger a joke like a bear, but nobody understands a word.`, `blows a train whistle at Hogger. Choo choo!` Without a target, with yourself targeted, or when the game hides the target's name, the lines stay as they were.
+- In a form, a target of the same kind understands you: `tells Bob a joke like a bear, and Bob understands every word.` This covers shapeshifted players, and bears, cats, wolves, and tallstriders in the world. A cheetah counts as a cat, and a Skyborne galestrider as a strider.
 - Other players need this version to hear a line that names a target.
+- `/follow` follows your target again. The addon had taken it for the follow-me emote, which stays on `/followme`.
+- `/silly`, `/woot`, `/weep`, `/sob`, and `/cong` speak as the animal in a form, like `/joke`, `/cheer`, `/cry`, and `/congrats`.
 - Out of form, a name typed after an emote, such as `/cheer Bob`, is passed on to the game.
 
 ## 0.6.11-beta — 2026-12-04

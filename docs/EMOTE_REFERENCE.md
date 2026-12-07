@@ -15,7 +15,7 @@ These switches control which built-in game voice-emote sounds Roar Forever resto
 ## Restored emotes
 
 - `/roar` / `/rawr` — restored for your own character and other players.
-- `/cheer` — restores the race/sex-specific cheer for other players.
+- `/cheer` / `/woot` — restores the race/sex-specific cheer for other players.
 - `/laugh` / `/lol` — restores the race/sex-specific laugh for other players.
 - `/giggle`, `/chuckle`, `/cackle`, `/guffaw`, `/rofl`, `/gloat` — play the speaker's laugh, for you, your group, and nearby players. No race has separate recordings for these in the client. Retail `EmotesTextSound` maps all six to each race's laugh kit; Forever 1.60.1.71139 maps them only for High Order and Windshaper Skyborne, so the other races were silent. Skyborne plays its own laugh (cackle) files. Each emote has its own row. Spanish chuckle shares its targeted lines with laugh, Spanish guffaw shares one line with chuckle, and French giggle shares two lines with chuckle. Those identical lines follow the earlier row, because the chat text cannot tell them apart. `/poke` and `/snicker` stay silent in the client and on retail, and their lines are listed so no laugh line claims them.
 - `/joke` / `/silly` — restores a random race/sex-specific joke voice line for other players, chosen from that voice's full joke set.
@@ -31,8 +31,8 @@ These switches control which built-in game voice-emote sounds Roar Forever resto
 - `/oom` — restores the low-mana voice for other players.
 - `/sigh` — restores the race/sex-specific sigh for other players.
 - `/charge` — restores the race/sex-specific charge voice for other players.
-- `/cry` — restores the race/sex-specific cry for other players.
-- `/congrats` / `/congratulate` — restores a random congratulations line for other players.
+- `/cry` / `/weep` / `/sob` — restores the race/sex-specific cry for other players.
+- `/congrats` / `/congratulate` / `/grats` / `/cong` — restores a random congratulations line for other players.
 - `/followme` — restores the follow-me voice for other players.
 - `/whistle` — restores the whistle for other players.
 - `/roar` in bear form (`5487`), dire bear form (`9634`), cat form (`768`), ghost wolf (`2645`), aquatic form (`1066`), moonkin form (`24858`), or travel form (`783`) — a typed `/roar` does not send the normal roar sentence. It sends one English line in every client language: `roars like a bear.`, `roars like a cat.`, `howls like a spirit wolf.`, `gurgles like a murloc.`, `hoots like a moonkin.`, or `roars like a cheetah.` A Skyborne bear says `roars like an ursera.`, a Skyborne cat says `roars like a prideclaw.`, and Skyborne travel says `cries like a galestrider.` The creature sounds are bear aggro `544959`, cat aggro `545949`, wolf aggro `564222`, the classic murloc aggro `556000`, the Darkshore moonkin aggro `549235`, and the tiger aggro `562387` for the cheetah. On Forever 1.60.1.71037 the Skyborne form models are `druidbearskyborne_c60`, `druidcatskyborne_c60`, and `druidtravelskyborne_c60`. A Skyborne bear plays the ursera attack voice `8207931`, a Skyborne cat plays the prideclaw attack voice `8207961`, and Skyborne travel plays the galestrider strider cry `561390` (`tallstrideraggroa`). The travel-form model `druidtravelskyborne_c60` is wired to an eagle cry. The Zephras galestrider mounts, `craneskybornemount_c60`, use CreatureSoundData `10699`, whose aggro is the tallstrider cry. The ursera model's aggro slot is still the shared bear, and the prideclaw model has no aggro slot, so those two use the attack voice recorded for that model. Spell `783` cannot tell a galestrider from a cheetah barbershop choice, so Skyborne travel uses the galestrider line. Other Roar Forever users match that exact line and play the creature sound, including party and raid members. Your own returning line is ignored so it does not play twice. With announcements off, you still hear your own form sound and other players have no line to recognize. Turning the form row off, or turning the addon off, falls back to a normal `/roar`. A macro or emote button that calls `DoEmote("ROAR")` directly still sends the normal roar sentence. Inside a dungeon, battleground, or arena, Roar Forever gives `/roar`, `/train`, the faction cries, and the other voiced emote slashes back to the game and plays nothing of its own.
@@ -44,6 +44,10 @@ These switches control which built-in game voice-emote sounds Roar Forever resto
 ### Lines that name your target
 
 Form roars, shapeshifted voice emotes, `/train`, and the faction cries name the current target, player or creature: `roars at Hogger like a bear.`, `cheers for the Horde at Hogger! For the Horde!` The plain line is sent without a target, with yourself targeted, or when the target's name is secret. Receivers match the whole line around the name. A name must not start with a lowercase letter, so prose such as `roars at the moon like a bear.` plays nothing. Versions up to 0.6.11-beta recognize only the plain lines. In a form, a name typed after the command is ignored and the current target is used; out of form it is passed to the game.
+
+### Animals of the same kind
+
+When a voiced emote is spoken in a form to a target of the same kind, the line ends `and Bob understands every word.` instead of `but nobody understands a word.` A player's form is read from the target's buffs, a creature's kind from `UnitCreatureFamily`. The kinds are bear, cat (cat form, non-Skyborne travel form, and the Cat family), wolf, strider (Skyborne travel form and the Tallstrider family), murloc, and moonkin. Murlocs and moonkin in the world have no family, so only shapeshifted players match those two. Secret or unavailable information gives the ordinary line. The form `/roar` line does not change.
 
 ### Chat-driven playback
 
